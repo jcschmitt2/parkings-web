@@ -7,7 +7,7 @@ Reprendre ici demain. Session Cursor précédente = hybride + article + sélecte
 ## Relancer en 30 secondes
 
 ```bash
-cd "/Users/jean-claude/Documents/codage/parking_ok"
+cd "/Users/jean-claude/codage local/parking_ok"
 # Clé déjà dans routage/.ors_api_key (gitignoré)
 python3 appli/serve_iphone_test.py --http 8768 "$(pwd)"
 # Mac :  http://127.0.0.1:8768/routage/

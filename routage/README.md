@@ -5,7 +5,7 @@ ParkEco calcule un **itinéraire réel** qui évite les zones fermées, l’affi
 ## Local
 
 ```bash
-cd "/Users/jean-claude/Documents/codage/parking_ok"
+cd "/Users/jean-claude/codage local/parking_ok"
 python3 appli/serve_iphone_test.py --http 8768 "$(pwd)"
 # → http://127.0.0.1:8768/routage/
 ```
