@@ -26,7 +26,8 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <!-- build: v18.67 -->
+  <!-- build: v18.78 -->
+  <script src="/routage/ors_key.js" onerror="window.PARKECO_ORS_KEY=window.PARKECO_ORS_KEY||''"></script>
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
   <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96" />
@@ -3428,13 +3429,125 @@
     function fmtDist(m){
       return m < 1000 ? `${Math.round(m)} m` : `${(m/1000).toFixed(2)} km`;
     }
-    function fmtWalkTime(m){
-      const min = Math.max(1, Math.round(m / 80));
+    function fmtWalkTime(m, durationS){
+      const min = (durationS != null && Number.isFinite(durationS))
+        ? Math.max(1, Math.round(durationS / 60))
+        : Math.max(1, Math.round(m / 80));
       if(min < 60) return `${min} min`;
       const h = Math.floor(min / 60);
       const rest = min % 60;
       return rest ? `${h} h ${rest} min` : `${h} h`;
     }
+    const WALK_MATRIX_API = "/api/walk-matrix";
+    const ORS_WALK_MATRIX_URL = "https://api.heigit.org/openrouteservice/v2/matrix/foot-walking";
+    const WALK_MATRIX_BATCH = 24;
+
+    function getOrsClientKey(){
+      const k = (typeof window.PARKECO_ORS_KEY === "string") ? window.PARKECO_ORS_KEY.trim() : "";
+      return k || "";
+    }
+
+    async function fetchWalkMatrixViaProxy(origin, destinations){
+      const res = await fetch(WALK_MATRIX_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ origin, destinations })
+      });
+      let data = {};
+      try { data = await res.json(); } catch(_){ data = {}; }
+      return { res, data };
+    }
+
+    async function fetchWalkMatrixDirectBatch(origin, destinations){
+      const key = getOrsClientKey();
+      if(!key) throw new Error("Clé OpenRouteService absente");
+      const locations = [
+        [origin.lon, origin.lat],
+        ...destinations.map(p => [p.lon, p.lat])
+      ];
+      const orsRes = await fetch(ORS_WALK_MATRIX_URL, {
+        method: "POST",
+        headers: {
+          Authorization: key,
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify({
+          locations,
+          sources: ["0"],
+          destinations: destinations.map((_, i) => String(i + 1)),
+          metrics: ["distance", "duration"]
+        })
+      });
+      let data = {};
+      try { data = await orsRes.json(); } catch(_){ data = {}; }
+      if(!orsRes.ok){
+        const msg = (data && data.error && (data.error.message || data.error)) || ("OpenRouteService HTTP " + orsRes.status);
+        throw new Error(String(msg));
+      }
+      return {
+        distancesM: (data.distances && data.distances[0]) || [],
+        durationsS: (data.durations && data.durations[0]) || []
+      };
+    }
+
+    async function fetchWalkMatrixDirect(origin, destinations){
+      const distancesM = [];
+      const durationsS = [];
+      for(let i = 0; i < destinations.length; i += WALK_MATRIX_BATCH){
+        const batch = destinations.slice(i, i + WALK_MATRIX_BATCH);
+        const part = await fetchWalkMatrixDirectBatch(origin, batch);
+        distancesM.push(...part.distancesM);
+        durationsS.push(...part.durationsS);
+      }
+      return { distancesM, durationsS };
+    }
+
+    async function fetchWalkMatrix(origin, destinations){
+      try {
+        const { res, data } = await fetchWalkMatrixViaProxy(origin, destinations);
+        if(res.ok && Array.isArray(data.distancesM)) return data;
+        if(res.status === 405 || res.status === 404 || res.status === 501){
+          return fetchWalkMatrixDirect(origin, destinations);
+        }
+        throw new Error(data.error || ("Erreur " + res.status));
+      } catch(err) {
+        if(getOrsClientKey()) return fetchWalkMatrixDirect(origin, destinations);
+        throw err;
+      }
+    }
+
+    async function enrichPoolWithWalkingDistances(origin, pool, baseRadiusM){
+      if(!pool?.length) return pool;
+      const nearestAir = pool[0].distance_m || 0;
+      const airLimit = Math.max(baseRadiusM * 1.5, nearestAir * 1.6, 1500);
+      let candidates = pool.filter(p => p.distance_m <= airLimit);
+      if(!candidates.length) candidates = pool.slice(0, Math.min(8, pool.length));
+      try {
+        const matrix = await fetchWalkMatrix(
+          { lat: origin.lat, lon: origin.lon },
+          candidates.map(p => ({ lat: p.lat, lon: p.lon }))
+        );
+        const walked = candidates.map((p, i) => {
+          const dist = matrix.distancesM[i];
+          const dur = matrix.durationsS[i];
+          if(dist == null || !Number.isFinite(dist)) return p;
+          return {
+            ...p,
+            distance_air_m: p.distance_m,
+            distance_m: dist,
+            walk_duration_s: (dur != null && Number.isFinite(dur)) ? dur : null
+          };
+        });
+        const walkedIds = new Set(walked.map(p => p.id));
+        return [...walked, ...pool.filter(p => !walkedIds.has(p.id))]
+          .sort((a, b) => a.distance_m - b.distance_m);
+      } catch(err) {
+        console.warn("Distance à pied OpenRouteService indisponible", err);
+        return pool;
+      }
+    }
+
     function fmtEur(amount){
       if(amount == null || !Number.isFinite(amount)) return "";
       const text = amount.toFixed(2).replace(/\.00$/, "");
@@ -3742,11 +3855,11 @@
         const selected = id === SELECTED_PARKING_ID;
         marker.setZIndexOffset(selected ? 1000 : 0);
         if(meta.type === "best"){
-          marker.setIcon(buildBestMapIcon(selected, meta.distanceM, meta.parkingName, meta.inClosedZone));
+          marker.setIcon(buildBestMapIcon(selected, meta.distanceM, meta.parkingName, meta.inClosedZone, meta.walkDurationS));
         } else if(meta.type === "overview"){
           marker.setIcon(buildOverviewMapIcon(selected, shouldShowOverviewMarkerName(selected), meta.parkingName));
         } else {
-          marker.setIcon(buildAltMapIcon(meta.label, selected, meta.distanceM, meta.parkingName, meta.inClosedZone));
+          marker.setIcon(buildAltMapIcon(meta.label, selected, meta.distanceM, meta.parkingName, meta.inClosedZone, meta.walkDurationS));
         }
       });
     }
@@ -3896,7 +4009,7 @@
       const distBlock = p.distance_m != null
         ? `<div class="detail-dist">
             <span class="badge">${fmtDist(p.distance_m)}</span>
-            <span class="walk-time"><span class="walk-icon" aria-hidden="true">🚶</span> ${fmtWalkTime(p.distance_m)}</span>
+            <span class="walk-time"><span class="walk-icon" aria-hidden="true">🚶</span> ${fmtWalkTime(p.distance_m, p.walk_duration_s)}</span>
           </div>`
         : "";
 
@@ -3970,9 +4083,9 @@
       return `<div class="marker-name" title="${escapeHtml(text)}">${escapeHtml(text)}</div>`;
     }
 
-    function markerWalkLabelHtml(distanceM){
+    function markerWalkLabelHtml(distanceM, durationS){
       if(distanceM == null || !Number.isFinite(distanceM)) return "";
-      return `<div class="marker-walk"><span class="marker-walk-icon" aria-hidden="true">🚶</span><span>${fmtWalkTime(distanceM)}</span></div>`;
+      return `<div class="marker-walk"><span class="marker-walk-icon" aria-hidden="true">🚶</span><span>${fmtWalkTime(distanceM, durationS)}</span></div>`;
     }
 
     function createParkingMarker(lat, lon, options = {}){
@@ -3983,12 +4096,13 @@
       });
     }
 
-    function registerMapMarker(parkingId, marker, type, label, distanceM, parkingName, inClosedZone = false){
+    function registerMapMarker(parkingId, marker, type, label, distanceM, parkingName, inClosedZone = false, walkDurationS = null){
       if(!parkingId || !marker) return;
       marker._parkingMeta = {
         type,
         label: label || "",
         distanceM: distanceM ?? null,
+        walkDurationS: walkDurationS ?? null,
         parkingName: parkingName || "",
         inClosedZone: !!inClosedZone
       };
@@ -4037,14 +4151,14 @@
       return selected ? "parking-map-marker leaflet-marker-selected" : "parking-map-marker";
     }
 
-    function buildBestMapIcon(selected, distanceM, parkingName, inClosedZone = false){
+    function buildBestMapIcon(selected, distanceM, parkingName, inClosedZone = false, walkDurationS = null){
       const selectedClass = selected ? " marker-selected" : "";
       const closedClass = !selected && inClosedZone ? " marker-closed-zone" : "";
       const wrapClass = selected ? "marker-wrap-best has-selected" : "marker-wrap-best";
       const wrapSize = selected ? 46 : 44;
       const pinClass = selected ? "marker-pin-wrap is-selected" : "marker-pin-wrap";
       const name = markerNameHtml(parkingName);
-      const walk = markerWalkLabelHtml(distanceM);
+      const walk = markerWalkLabelHtml(distanceM, walkDurationS);
       const nameH = name ? (selected ? 30 : 24) : 0;
       const walkH = walk ? (selected ? 32 : 26) : 0;
       const gapExtra = selected ? 14 : 0;
@@ -4060,13 +4174,13 @@
       });
     }
 
-    function buildAltMapIcon(label, selected, distanceM, parkingName, inClosedZone = false){
+    function buildAltMapIcon(label, selected, distanceM, parkingName, inClosedZone = false, walkDurationS = null){
       const selectedClass = selected ? " marker-selected" : "";
       const closedClass = !selected && inClosedZone ? " marker-closed-zone" : "";
       const pSize = selected ? 38 : 28;
       const pinClass = selected ? "marker-pin-wrap is-selected" : "marker-pin-wrap";
       const name = markerNameHtml(parkingName);
-      const walk = markerWalkLabelHtml(distanceM);
+      const walk = markerWalkLabelHtml(distanceM, walkDurationS);
       const nameH = name ? (selected ? 30 : 24) : 0;
       const walkH = walk ? (selected ? 32 : 26) : 0;
       const gapExtra = selected ? 14 : 0;
@@ -4195,8 +4309,8 @@
       iconSize: [30, 30],
       iconAnchor: [15, 15]
     });
-    function altIcon(label, distanceM, parkingName, inClosedZone = false){
-      return buildAltMapIcon(label, false, distanceM, parkingName, inClosedZone);
+    function altIcon(label, distanceM, parkingName, inClosedZone = false, walkDurationS = null){
+      return buildAltMapIcon(label, false, distanceM, parkingName, inClosedZone, walkDurationS);
     }
 
     const DATA_APP_PARKINGS_JSON = encodeURI(`donnée/app_parkings.json?v=${APP_VERSION}`);
@@ -5039,7 +5153,8 @@
         setResultsLayoutActive(true);
         closeParkingDetail();
         if(prerendered){
-          await hydratePrerenderedNearestFromOrigin(origin);
+          document.getElementById("results").innerHTML = `<div class="muted">Recherche en cours…</div>`;
+          await showNearestFromOrigin(origin);
           return;
         }
         document.getElementById("results").innerHTML = `<div class="muted">Recherche en cours…</div>`;
@@ -5220,6 +5335,166 @@
       return (p.city || "").toLowerCase() === "paris";
     }
 
+    function firstPropValue(value){
+      if(Array.isArray(value)) return value.find(v => v != null && String(v).trim()) || "";
+      return value == null ? "" : value;
+    }
+
+    function propList(value){
+      if(Array.isArray(value)) return value.filter(v => v != null && String(v).trim());
+      return value == null || value === "" ? [] : [value];
+    }
+
+    function isParisPoiFeature(feature){
+      const p = feature?.properties || {};
+      const postcodes = propList(p.postcode).map(cp => String(cp));
+      if(postcodes.some(cp => /^750\d{2}$/.test(cp) || cp === "75116")) return true;
+      return propList(p.city).some(city => String(city).toLowerCase().includes("paris"));
+    }
+
+    function poiCategories(feature){
+      return propList(feature?.properties?.category).map(c => String(c).toLowerCase());
+    }
+
+    function poiKindLabel(feature){
+      const skip = new Set([
+        "zone d'activité ou d'intérêt",
+        "transport",
+        "équipement de transport",
+        "zone d'habitation",
+        "construction",
+        "construction linéaire",
+        "construction surfacique"
+      ]);
+      return poiCategories(feature).find(c => !skip.has(c)) || "lieu";
+    }
+
+    function looksLikeStreetAddress(query){
+      const n = normalizePlaceSearchText(query);
+      if(/^\d+\s/.test(n)) return true;
+      return /\b(rue|avenue|av|boulevard|bd|impasse|allee|quai|cours|chemin|villa|square|passage|route|residence)\b/.test(n);
+    }
+
+    function poiHayTokens(feature){
+      return normalizePlaceSearchText([
+        feature?.properties?.toponym,
+        feature?.properties?.name,
+        feature?.properties?.label,
+        ...poiCategories(feature)
+      ].join(" ")).split(" ").filter(Boolean);
+    }
+
+    function poiTokenMatches(token, word){
+      return token === word || token.startsWith(word) || (word.startsWith(token) && token.length >= 4);
+    }
+
+    function poiMatchesQuery(feature, query){
+      const qWords = normalizePlaceSearchText(query)
+        .split(" ")
+        .filter(w => w.length >= 4 && w !== "paris");
+      const tokens = poiHayTokens(feature);
+      if(!qWords.length) return (feature?.properties?.score || 0) >= 0.62;
+      return qWords.some(w => tokens.some(tok => poiTokenMatches(tok, w)));
+    }
+
+    function poiRankScore(feature, query){
+      const cats = poiCategories(feature);
+      const q = normalizePlaceSearchText(query);
+      const name = normalizePlaceSearchText(feature?.properties?.toponym || feature?.properties?.label || "");
+      let score = feature?.properties?.score || 0;
+      if(cats.includes("parking")) score -= 0.12;
+      else if(cats.some(c => ["station de metro", "station de tramway", "gare voyageurs uniquement", "arret voyageurs"].includes(normalizePlaceSearchText(c)))) score -= 0.03;
+      else score += 0.05;
+      if(name && (q.includes(name) || name.includes(q))) score += 0.08;
+      for(const cat of cats){
+        const catNorm = normalizePlaceSearchText(cat);
+        if(catNorm.length >= 5 && q.includes(catNorm)) score += 0.16;
+      }
+      const qWords = q.split(" ").filter(w => w.length >= 4 && w !== "paris");
+      if(qWords.length){
+        const nameTokens = name.split(" ").filter(Boolean);
+        const hits = qWords.filter(w => nameTokens.some(tok => poiTokenMatches(tok, w))).length;
+        score += 0.1 * (hits / qWords.length);
+      }
+      return score;
+    }
+
+    function normalizePoiSuggestion(feature){
+      const p = feature.properties || {};
+      const name = String(p.toponym || firstPropValue(p.name) || p.label || "").trim();
+      const city = propList(p.city).find(c => /arrondissement/i.test(String(c))) || firstPropValue(p.city) || "Paris";
+      const postcode = String(firstPropValue(p.postcode) || "");
+      return {
+        type: "Feature",
+        geometry: feature.geometry,
+        properties: {
+          ...p,
+          label: name,
+          name,
+          city: "Paris",
+          postcode,
+          context: `Lieu · ${poiKindLabel(feature)} · ${city}${postcode ? " " + postcode : ""}`,
+          type: "poi"
+        },
+        _poi: true
+      };
+    }
+
+    function dedupePoiFeatures(features, query){
+      const bestByName = new Map();
+      for(const feature of features){
+        const key = normalizePlaceSearchText(feature.properties?.label || feature.properties?.name || "");
+        if(!key) continue;
+        const prev = bestByName.get(key);
+        if(!prev || poiRankScore(feature, query) > poiRankScore(prev, query)){
+          bestByName.set(key, feature);
+        }
+      }
+      return [...bestByName.values()].sort((a, b) => poiRankScore(b, query) - poiRankScore(a, query));
+    }
+
+    async function fetchParisPoiFeatures(query, { autocomplete = false, limit = 12 } = {}){
+      const params = new URLSearchParams({
+        q: withParisSearchQuery(query),
+        index: "poi",
+        limit: String(limit),
+        autocomplete: autocomplete ? "1" : "0",
+        lat: "48.8566",
+        lon: "2.3522"
+      });
+      const res = await fetch("https://data.geopf.fr/geocodage/search?" + params.toString());
+      if(!res.ok) return [];
+      const data = await res.json();
+      const skipCats = new Set(["borne de rechargement électrique", "service dédié aux véhicules"]);
+      const features = (data.features || [])
+        .filter(isParisPoiFeature)
+        .filter(f => !poiCategories(f).some(c => skipCats.has(c)))
+        .filter(f => (f.properties?.score || 0) >= 0.5)
+        .filter(f => f.geometry?.coordinates?.length >= 2)
+        .map(normalizePoiSuggestion)
+        .filter(f => poiMatchesQuery(f, query));
+      return dedupePoiFeatures(features, query);
+    }
+
+    function originFromFeature(feature, fallbackLabel){
+      const coords = feature?.geometry?.coordinates;
+      if(!coords || coords.length < 2) return null;
+      const p = feature.properties || {};
+      return {
+        lat: coords[1],
+        lon: coords[0],
+        label: String(p.label || p.name || fallbackLabel || "").trim()
+      };
+    }
+
+    function chooseGeocodeOrigin(query, banFeature, poiFeature, fallbackLabel){
+      const ban = originFromFeature(banFeature, fallbackLabel);
+      const poi = originFromFeature(poiFeature, fallbackLabel);
+      if(looksLikeStreetAddress(query) && ban) return ban;
+      if(poi && (!ban || (banFeature?.properties?.score || 0) < 0.8 || !looksLikeStreetAddress(query))) return poi;
+      return ban || poi;
+    }
+
     async function geocodeAddressViaGouv(q){
       const searchQ = withParisSearchQuery(q);
       const params = new URLSearchParams({
@@ -5230,22 +5505,24 @@
         lon: "2.3522",
         postcode: "75001,75002,75003,75004,75005,75006,75007,75008,75009,75010,75011,75012,75013,75014,75015,75016,75017,75018,75019,75020"
       });
-      const res = await fetch("https://api-adresse.data.gouv.fr/search/?" + params.toString());
-      if(!res.ok) throw new Error("Géocodage refusé");
-      const data = await res.json();
-      const features = (data.features || []).filter(isParisGouvFeature);
-      if(features.length){
-        const best = features[0];
-        const p = best.properties || {};
-        const coords = best.geometry?.coordinates;
-        if(coords && coords.length >= 2){
-          return {
-            lat: coords[1],
-            lon: coords[0],
-            label: (p.label || p.name || searchQ).trim()
-          };
-        }
+      const banPromise = fetch("https://api-adresse.data.gouv.fr/search/?" + params.toString())
+        .then(async res => {
+          if(!res.ok) throw new Error("Géocodage refusé");
+          return res.json();
+        });
+      const poiPromise = fetchParisPoiFeatures(q, { autocomplete: false, limit: 12 }).catch(() => []);
+      let data = null;
+      let banError = null;
+      try {
+        data = await banPromise;
+      } catch(err){
+        banError = err;
       }
+      const pois = await poiPromise;
+      const features = ((data && data.features) || []).filter(isParisGouvFeature);
+      const chosen = chooseGeocodeOrigin(q, features[0] || null, pois[0] || null, searchQ);
+      if(chosen) return chosen;
+      if(banError && !pois.length) throw banError;
       return geocodeAddress(searchQ);
     }
 
@@ -5374,10 +5651,10 @@
     function resolveArrondissementPostcode(input){
       if(input && typeof input === "object"){
         if(input._arrondissementPostcode) return input._arrondissementPostcode;
+        if(input._poi || input._knownPlace) return null;
         const p = input.properties || {};
         const text = String(p.label || p.name || "").trim();
-        const city = String(p.city || "");
-        if(/\barrondissement\b/i.test(text) || /\barrondissement\b/i.test(city)){
+        if(/\barrondissement\b/i.test(text)){
           const pc = parseParisPostcodeQuery(text) || normalizeParisPostcode(String(p.postcode || ""));
           if(pc) return pc;
         }
@@ -5512,7 +5789,7 @@
       const distBlock = showDist
         ? `<div class="result-meta">
             <span class="badge">${fmtDist(p.distance_m)}</span>
-            <span class="walk-time"><span class="walk-icon" aria-hidden="true">🚶</span> ${fmtWalkTime(p.distance_m)}</span>
+            <span class="walk-time"><span class="walk-icon" aria-hidden="true">🚶</span> ${fmtWalkTime(p.distance_m, p.walk_duration_s)}</span>
           </div>`
         : "";
       const parkingId = escapeHtml(p.id || "");
@@ -5653,17 +5930,17 @@
       userMarker = L.marker([origin.lat, origin.lon], {title: origin.label || "Destination", icon: originIcon}).addTo(map);
       bestMarker = createParkingMarker(best.lat, best.lon, {
         title: best.name,
-        icon: buildBestMapIcon(false, best.distance_m, best.name, bestClosed)
+        icon: buildBestMapIcon(false, best.distance_m, best.name, bestClosed, best.walk_duration_s)
       }).addTo(map);
-      registerMapMarker(best.id, bestMarker, "best", "P", best.distance_m, best.name, bestClosed);
+      registerMapMarker(best.id, bestMarker, "best", "P", best.distance_m, best.name, bestClosed, best.walk_duration_s);
       altMarkers = alts.map((p, i) => {
         const label = `P${i + 1}`;
         const inClosed = parkingInClosedZone(p, closedZoneFeatures);
         const m = createParkingMarker(p.lat, p.lon, {
           title: p.name,
-          icon: altIcon(label, p.distance_m, p.name, inClosed)
+          icon: altIcon(label, p.distance_m, p.name, inClosed, p.walk_duration_s)
         }).addTo(map);
-        registerMapMarker(p.id, m, "alt", label, p.distance_m, p.name, inClosed);
+        registerMapMarker(p.id, m, "alt", label, p.distance_m, p.name, inClosed, p.walk_duration_s);
         return m;
       });
       fitMapToParkings([
@@ -5749,6 +6026,9 @@
 
       const juilletDestInZone = is14JuilletActuPage() && !!eventZone;
       const baseRadiusM = searchRadiusM(juilletDestInZone);
+      const resultsEl = document.getElementById("results");
+      if(resultsEl) resultsEl.innerHTML = `<div class="muted">Recherche en cours…</div>`;
+      pool = await enrichPoolWithWalkingDistances(origin, pool, baseRadiusM);
       const {
         nearby,
         radiusM: effectiveRadiusM,
@@ -5761,7 +6041,7 @@
         const closest = pool[0];
         resBox.innerHTML =
           `<div class="muted">Aucun parking dans un rayon de ${radiusLabel}.` +
-          (closest ? ` Le plus proche est à ${fmtDist(closest.distance_m)} (${fmtWalkTime(closest.distance_m)}).</div>` : "</div>");
+          (closest ? ` Le plus proche est à ${fmtDist(closest.distance_m)} (${fmtWalkTime(closest.distance_m, closest.walk_duration_s)}).</div>` : "</div>");
         clearMarkers();
         userMarker = L.marker([origin.lat, origin.lon], {title: origin.label || "Destination", icon: originIcon}).addTo(map);
         fitMapToParkings([[origin.lat, origin.lon], [closest.lat, closest.lon]]);
@@ -5782,17 +6062,17 @@
       userMarker = L.marker([origin.lat, origin.lon], {title: origin.label || "Destination", icon: originIcon}).addTo(map);
       bestMarker = createParkingMarker(best.lat, best.lon, {
         title: best.name,
-        icon: buildBestMapIcon(false, best.distance_m, best.name, bestClosed)
+        icon: buildBestMapIcon(false, best.distance_m, best.name, bestClosed, best.walk_duration_s)
       }).addTo(map);
-      registerMapMarker(best.id, bestMarker, "best", "P", best.distance_m, best.name, bestClosed);
+      registerMapMarker(best.id, bestMarker, "best", "P", best.distance_m, best.name, bestClosed, best.walk_duration_s);
       altMarkers = alts.map((p, i) => {
         const label = `P${i + 1}`;
         const inClosed = parkingInClosedZone(p, closedZoneFeatures);
         const m = createParkingMarker(p.lat, p.lon, {
           title: p.name,
-          icon: altIcon(label, p.distance_m, p.name, inClosed)
+          icon: altIcon(label, p.distance_m, p.name, inClosed, p.walk_duration_s)
         }).addTo(map);
-        registerMapMarker(p.id, m, "alt", label, p.distance_m, p.name, inClosed);
+        registerMapMarker(p.id, m, "alt", label, p.distance_m, p.name, inClosed, p.walk_duration_s);
         return m;
       });
       fitMapToParkings([
@@ -6186,24 +6466,44 @@
         lon: '2.3522',
         postcode: '75001,75002,75003,75004,75005,75006,75007,75008,75009,75010,75011,75012,75013,75014,75015,75016,75017,75018,75019,75020'
       });
-      const res = await fetch('https://api-adresse.data.gouv.fr/search/?' + params.toString());
-      if(!res.ok) throw new Error('Suggestions indisponibles');
-      const data = await res.json();
-      const fromApi = (data.features || [])
+      const banPromise = fetch('https://api-adresse.data.gouv.fr/search/?' + params.toString())
+        .then(async res => {
+          if(!res.ok) throw new Error('Suggestions indisponibles');
+          return res.json();
+        });
+      const poiPromise = fetchParisPoiFeatures(query, { autocomplete: true, limit: 12 }).catch(() => []);
+      let data = null;
+      let banError = null;
+      try {
+        data = await banPromise;
+      } catch(err){
+        banError = err;
+      }
+      const pois = (await poiPromise)
+        .filter(f => /\bparking\b/.test(normalizePlaceSearchText(query)) || !poiCategories(f).includes("parking"))
+        .slice(0, 4);
+      if(banError && !features.length && !pois.length) throw banError;
+      const fromApi = ((data && data.features) || [])
         .filter(isParisFeature)
         .filter(f => !(postcode && isApiArrondissementFeature(f)))
         .slice(0, 6);
       const merged = features.slice();
-      for(const feature of fromApi){
-        if(merged.length >= 6) break;
-        const labelNorm = normalizePlaceSearchText(feature.properties?.label || "");
+      const preferPoi = !looksLikeStreetAddress(query);
+      const ordered = preferPoi ? [...pois, ...fromApi] : [...fromApi, ...pois];
+      for(const feature of ordered){
+        if(merged.length >= 8) break;
+        const labelNorm = normalizePlaceSearchText(feature.properties?.label || feature.properties?.name || "");
         const duplicate = merged.some(item => {
+          const itemLabel = normalizePlaceSearchText(item.properties?.label || item.properties?.name || "");
+          if(itemLabel && labelNorm && (itemLabel === labelNorm || itemLabel.includes(labelNorm) || labelNorm.includes(itemLabel))){
+            return true;
+          }
           if(!item._knownPlace) return false;
           return labelNorm.includes(normalizePlaceSearchText(item.properties?.name || ""));
         });
         if(!duplicate) merged.push(feature);
       }
-      return merged.slice(0, 6);
+      return merged.slice(0, 8);
     }
 
     async function selectSuggestion(index, runSearch = true){
@@ -6220,7 +6520,7 @@
         return;
       }
       dismissAddressKeyboard();
-      const arrPostcode = resolveArrondissementPostcode(feature);
+      const arrPostcode = (feature._poi || feature._knownPlace) ? null : resolveArrondissementPostcode(feature);
       if(arrPostcode){
         showArrondissementParkings(arrPostcode);
         return;
@@ -6390,12 +6690,8 @@
         return;
       }
       wrap?.classList.add("has-voice");
-      const recognition = new SpeechRecognition();
-      recognition.lang = "fr-FR";
-      recognition.continuous = false;
-      recognition.interimResults = true;
       let listening = false;
-      let gotTranscript = false;
+      let currentSession = null;
 
       function setListening(active){
         listening = active;
@@ -6403,52 +6699,120 @@
         btn.setAttribute("aria-pressed", active ? "true" : "false");
       }
 
+      function stopCurrentSession(){
+        currentSession?.stop();
+      }
+
       btn.addEventListener("click", () => {
         if(listening){
-          recognition.stop();
+          stopCurrentSession();
           return;
         }
-        gotTranscript = false;
         hideSuggestions();
+        const recognition = new SpeechRecognition();
+        recognition.lang = "fr-FR";
+        recognition.continuous = false;
+        recognition.interimResults = true;
+
+        let gotTranscript = false;
+        let closed = false;
+        let silenceTimer = null;
+        let maxListenTimer = null;
+        let stopWatchdog = null;
+
+        function clearTimers(){
+          clearTimeout(silenceTimer);
+          clearTimeout(maxListenTimer);
+          clearTimeout(stopWatchdog);
+          silenceTimer = null;
+          maxListenTimer = null;
+          stopWatchdog = null;
+        }
+
+        function finish(){
+          if(closed) return;
+          closed = true;
+          clearTimers();
+          if(currentSession === session) currentSession = null;
+          setListening(false);
+          if(!gotTranscript) return;
+          const text = input.value.trim();
+          if(!text) return;
+          hideSuggestions();
+          findNearest();
+        }
+
+        function stop(){
+          if(closed) return;
+          clearTimeout(silenceTimer);
+          clearTimeout(maxListenTimer);
+          silenceTimer = null;
+          maxListenTimer = null;
+          try { recognition.stop(); } catch(err) {}
+          clearTimeout(stopWatchdog);
+          stopWatchdog = setTimeout(() => {
+            try { recognition.abort(); } catch(err) {}
+            finish();
+          }, 450);
+        }
+
+        function armSilenceStop(){
+          clearTimeout(silenceTimer);
+          silenceTimer = setTimeout(stop, 1400);
+        }
+
+        const session = { stop };
+        currentSession = session;
+
+        recognition.onstart = () => {
+          if(closed) return;
+          setListening(true);
+          clearTimeout(maxListenTimer);
+          maxListenTimer = setTimeout(stop, 8000);
+        };
+
+        recognition.onresult = (event) => {
+          if(closed) return;
+          let transcript = "";
+          let hasFinal = false;
+          for(let i = event.resultIndex; i < event.results.length; i++){
+            transcript += event.results[i][0].transcript;
+            if(event.results[i].isFinal) hasFinal = true;
+          }
+          const text = transcript.trim();
+          if(text){
+            gotTranscript = true;
+            input.value = text;
+            handleAddressInput();
+          }
+          if(hasFinal) stop();
+          else if(text) armSilenceStop();
+        };
+
+        recognition.onend = () => finish();
+
+        recognition.onerror = (event) => {
+          if(event.error === "not-allowed"){
+            alert("Autorisez l’accès au micro dans les réglages du navigateur.");
+          } else if(event.error !== "aborted" && event.error !== "no-speech"){
+            console.warn("Speech recognition:", event.error);
+          }
+          finish();
+        };
+
         try {
           recognition.start();
+          setListening(true);
+          maxListenTimer = setTimeout(stop, 15000);
         } catch(err) {
           console.warn("Speech recognition start", err);
+          finish();
         }
       });
 
-      recognition.onstart = () => setListening(true);
-
-      recognition.onresult = (event) => {
-        let transcript = "";
-        for(let i = event.resultIndex; i < event.results.length; i++){
-          transcript += event.results[i][0].transcript;
-        }
-        const text = transcript.trim();
-        if(text){
-          gotTranscript = true;
-          input.value = text;
-          handleAddressInput();
-        }
-      };
-
-      recognition.onend = () => {
-        setListening(false);
-        if(!gotTranscript) return;
-        const text = input.value.trim();
-        if(!text) return;
-        hideSuggestions();
-        findNearest();
-      };
-
-      recognition.onerror = (event) => {
-        setListening(false);
-        if(event.error === "not-allowed"){
-          alert("Autorisez l’accès au micro dans les réglages du navigateur.");
-        } else if(event.error !== "aborted" && event.error !== "no-speech"){
-          console.warn("Speech recognition:", event.error);
-        }
-      };
+      document.addEventListener("visibilitychange", () => {
+        if(document.hidden && listening) stopCurrentSession();
+      });
     }
 
     initVoiceSearch();

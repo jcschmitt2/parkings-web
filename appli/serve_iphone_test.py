@@ -25,6 +25,7 @@ if str(ROOT_DEFAULT) not in sys.path:
 try:
     from serve_local import (  # type: ignore
         ORS_URL,
+        compute_walk_matrix,
         features_to_multipolygon,
         load_ors_api_key,
     )
@@ -39,6 +40,7 @@ except ImportError:
     assert spec.loader is not None
     spec.loader.exec_module(mod)
     ORS_URL = mod.ORS_URL
+    compute_walk_matrix = mod.compute_walk_matrix
     features_to_multipolygon = mod.features_to_multipolygon
     load_ors_api_key = mod.load_ors_api_key
 
@@ -56,7 +58,7 @@ class ParkEcoRequestHandler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
     def do_OPTIONS(self):
-        if self.path.split("?", 1)[0] == "/api/route":
+        if self.path.split("?", 1)[0] in ("/api/route", "/api/walk-matrix"):
             self.send_response(204)
             self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
             self.send_header("Access-Control-Allow-Headers", "Content-Type")
@@ -66,6 +68,9 @@ class ParkEcoRequestHandler(http.server.SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path = self.path.split("?", 1)[0]
+        if path == "/api/walk-matrix":
+            self._handle_walk_matrix()
+            return
         if path != "/api/route":
             self.send_error(501, "Unsupported method ('POST')")
             return
@@ -143,6 +148,43 @@ class ParkEcoRequestHandler(http.server.SimpleHTTPRequestHandler):
                 "durationS": summary.get("duration"),
             },
         )
+
+    def _handle_walk_matrix(self):
+        key = load_ors_api_key()
+        length = int(self.headers.get("Content-Length") or 0)
+        raw = self.rfile.read(length) if length else b"{}"
+        try:
+            body = json.loads(raw.decode("utf-8"))
+        except json.JSONDecodeError:
+            self._json(400, {"error": "JSON invalide"})
+            return
+        if not key:
+            self._json(
+                503,
+                {"error": "Clé OpenRouteService manquante (routage/.ors_api_key)."},
+            )
+            return
+        origin = body.get("origin") or {}
+        destinations = body.get("destinations") or []
+        try:
+            olat, olon = float(origin["lat"]), float(origin["lon"])
+            dests = [{"lat": float(p["lat"]), "lon": float(p["lon"])} for p in destinations]
+        except (KeyError, TypeError, ValueError):
+            self._json(400, {"error": "origin et destinations [{lat, lon}] requis"})
+            return
+        if not dests or len(dests) > 80:
+            self._json(400, {"error": "destinations invalides"})
+            return
+        try:
+            result = compute_walk_matrix(key, {"lat": olat, "lon": olon}, dests)
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode("utf-8", errors="replace")
+            self._json(502, {"error": detail[:300] or "Échec OpenRouteService"})
+            return
+        except Exception as e:
+            self._json(502, {"error": f"Erreur réseau ORS: {e}"})
+            return
+        self._json(200, result)
 
     def _json(self, code: int, obj: dict):
         raw = json.dumps(obj).encode("utf-8")

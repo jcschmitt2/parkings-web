@@ -13,7 +13,7 @@ if lsof -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
 fi
 
 echo "Démarrage du serveur Mac sur http://127.0.0.1:$PORT …"
-nohup python3 -m http.server "$PORT" --bind 127.0.0.1 --directory "$ROOT" >/tmp/parking-http-mac-$PORT.log 2>&1 &
+nohup python3 "$SCRIPT_DIR/serve_iphone_test.py" --http "$PORT" "$ROOT" >/tmp/parking-http-mac-$PORT.log 2>&1 &
 disown
 sleep 1
 

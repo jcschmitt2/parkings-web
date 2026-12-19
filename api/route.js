@@ -9,7 +9,7 @@
  *   { coordinates: [[lon,lat],...], distanceM, durationS }
  */
 
-const ORS_URL = "https://api.openrouteservice.org/v2/directions/driving-car/geojson";
+const ORS_URL = "https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson";
 
 function cors(res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
