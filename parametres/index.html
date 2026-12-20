@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-1N384T5FXL"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-1N384T5FXL');
+  </script>
+  <title>Paramètres | ParkEco</title>
+  <meta name="description" content="Paramètres ParkEco : distance de recherche, zones Paris Respire et autorisations." />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="canonical" href="https://parkeco.fr/parametres/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function () {
+      function detectParkecoNativeApp() {
+        try {
+          if (/\bParkecoApp\b/.test(navigator.userAgent || "")) return true;
+          var cap = window.Capacitor;
+          if (cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform()) return true;
+          if (cap && cap.isNative === true) return true;
+        } catch (e) {}
+        return false;
+      }
+      window.PARKECO_NATIVE_APP = detectParkecoNativeApp();
+      if (window.PARKECO_NATIVE_APP) {
+        document.documentElement.classList.add("parkeco-native-app");
+      }
+    })();
+  </script>
+  <style>
+    :root { --bg:#0b1020; --text:#e7eaff; }
+    * { box-sizing:border-box; }
+    html, body {
+      margin:0;
+      height:100%;
+      height:100dvh;
+      overflow:hidden;
+      touch-action:manipulation;
+      -webkit-text-size-adjust:100%;
+    }
+    body {
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      color:var(--text);
+      background:linear-gradient(180deg,#0b1020,#0e153a);
+      display:flex;
+      flex-direction:column;
+    }
+    header {
+      padding:16px max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));
+      padding-top:max(16px, env(safe-area-inset-top));
+      border-bottom:1px solid #263069;
+    }
+    .back { color:#9aa9ff; text-decoration:none; font-weight:600; font-size:.9rem; }
+    h1 { margin:12px 0 0; font-size:1.35rem; }
+    main {
+      flex:1;
+      min-height:0;
+      overflow-y:auto;
+      -webkit-overflow-scrolling:touch;
+      padding:16px max(16px, env(safe-area-inset-right)) 20px max(16px, env(safe-area-inset-left));
+      color:#c7d2fe;
+      line-height:1.55;
+      font-size:.95rem;
+    }
+    .setting-card {
+      background:#121733;
+      border:1px solid #263069;
+      border-radius:16px;
+      padding:16px;
+    }
+    .setting-card h2 {
+      margin:0 0 8px;
+      font-size:1.02rem;
+      color:#fff;
+    }
+    .setting-card p { margin:0 0 14px; }
+    .radius-value {
+      margin:0 0 12px;
+      font-size:1.45rem;
+      font-weight:700;
+      color:#fff;
+      text-align:center;
+    }
+    .radius-controls {
+      display:grid;
+      grid-template-columns:48px minmax(0,1fr) 48px;
+      gap:10px;
+      align-items:center;
+    }
+    .radius-step {
+      width:48px;
+      height:48px;
+      border-radius:12px;
+      border:1px solid #2b376f;
+      background:#1a2253;
+      color:#fff;
+      font-size:1.4rem;
+      font-weight:700;
+      line-height:1;
+      touch-action:manipulation;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .radius-step:disabled {
+      opacity:.4;
+    }
+    #search-radius {
+      width:100%;
+      accent-color:#7dd3fc;
+      touch-action:none;
+    }
+    .radius-bounds {
+      display:flex;
+      justify-content:space-between;
+      margin-top:8px;
+      font-size:.78rem;
+      color:#9aa9ff;
+    }
+    .setting-card + .setting-card { margin-top:14px; }
+    .setting-toggle {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .setting-toggle-label {
+      margin:0;
+      color:#fff;
+      font-weight:700;
+    }
+    .switch {
+      position:relative;
+      width:52px;
+      height:32px;
+      flex-shrink:0;
+    }
+    .switch input {
+      position:absolute;
+      inset:0;
+      opacity:0;
+      margin:0;
+      cursor:pointer;
+    }
+    .switch-ui {
+      display:block;
+      width:52px;
+      height:32px;
+      border-radius:999px;
+      background:#2b376f;
+      transition:background .15s ease;
+      pointer-events:none;
+    }
+    .switch-ui::after {
+      content:"";
+      position:absolute;
+      top:3px;
+      left:3px;
+      width:26px;
+      height:26px;
+      border-radius:50%;
+      background:#fff;
+      transition:transform .15s ease;
+    }
+    .switch input:checked + .switch-ui { background:#22c55e; }
+    .switch input:checked + .switch-ui::after { transform:translateX(20px); }
+    .switch input:focus-visible + .switch-ui {
+      outline:2px solid #7dd3fc;
+      outline-offset:3px;
+    }
+    .perm-card { display:none; }
+    html.parkeco-native-app .perm-card { display:block; }
+    .perm-row {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin:0 0 10px;
+    }
+    .perm-name {
+      margin:0;
+      color:#fff;
+      font-weight:700;
+    }
+    .perm-status {
+      margin:0;
+      font-weight:700;
+      text-align:right;
+    }
+    .perm-status.is-granted { color:#4ade80; }
+    .perm-status.is-denied { color:#fda4af; }
+    .perm-status.is-prompt { color:#fde68a; }
+    .btn-open-settings {
+      display:block;
+      width:100%;
+      margin-top:6px;
+      padding:12px 14px;
+      border:1px solid #2b376f;
+      border-radius:12px;
+      background:#1a2253;
+      color:#fff;
+      font-size:.95rem;
+      font-weight:700;
+      touch-action:manipulation;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .site-footer {
+      border-top:1px solid #263069;
+      padding:8px 12px max(8px, env(safe-area-inset-bottom));
+      text-align:center;
+      font-size:.75rem;
+      color:#7d8fd6;
+    }
+    .site-footer a { color:#9aa9ff; text-decoration:none; font-weight:600; }
+    .app-tabbar { display:none; }
+    html.parkeco-native-app .site-footer { display:none !important; }
+    html.parkeco-native-app .back { display:none; }
+    html.parkeco-native-app .app-tabbar {
+      display:flex;
+      flex-shrink:0;
+      border-top:1px solid #263069;
+      background:rgba(11,16,32,.98);
+      padding:6px 8px max(6px, env(safe-area-inset-bottom));
+    }
+    .app-tabbar-item {
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:3px;
+      min-height:48px;
+      color:#9aa9ff;
+      text-decoration:none;
+      font-size:.68rem;
+      font-weight:600;
+      touch-action:manipulation;
+      -webkit-tap-highlight-color:transparent;
+    }
+    html.parkeco-native-app .app-tabbar-item {
+      min-width:0;
+      font-size:.62rem;
+      padding:0 2px;
+    }
+    html.parkeco-native-app .app-tabbar-item span {
+      max-width:100%;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .app-tabbar-item svg { width:22px; height:22px; display:block; }
+    .app-tabbar-item.is-active { color:#fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="back" href="/">← Accueil</a>
+    <h1>Paramètres</h1>
+  </header>
+  <main>
+    <section class="setting-card" aria-labelledby="search-radius-title">
+      <h2 id="search-radius-title">Distance de recherche autour de l’adresse</h2>
+      <p>ParkEco cherche les parkings dans ce rayon. Vous pouvez le diminuer ou l’augmenter, entre 100 m et 3000 m.</p>
+      <div class="radius-value" id="search-radius-value">1000 m</div>
+      <div class="radius-controls">
+        <button type="button" class="radius-step" id="search-radius-minus" aria-label="Diminuer la distance de recherche">−</button>
+        <input id="search-radius" type="range" min="100" max="3000" step="100" value="1000" aria-labelledby="search-radius-title" />
+        <button type="button" class="radius-step" id="search-radius-plus" aria-label="Augmenter la distance de recherche">+</button>
+      </div>
+      <div class="radius-bounds"><span>100 m</span><span>3000 m</span></div>
+    </section>
+    <section class="setting-card" aria-labelledby="paris-respire-title">
+      <h2 id="paris-respire-title">Zones Paris Respire</h2>
+      <p>Le week-end, ParkEco peut afficher les zones Paris Respire sur la carte et signale les parkings dans les zones restreintes.</p>
+      <div class="setting-toggle">
+        <p class="setting-toggle-label" id="paris-respire-toggle-label">Afficher les zones Paris Respire</p>
+        <label class="switch">
+          <input id="paris-respire-zones" type="checkbox" checked aria-labelledby="paris-respire-toggle-label" />
+          <span class="switch-ui" aria-hidden="true"></span>
+        </label>
+      </div>
+    </section>
+    <section class="setting-card perm-card" aria-labelledby="permissions-title">
+      <h2 id="permissions-title">Autorisations</h2>
+      <p>ParkEco utilise la position et le micro seulement lorsque vous le demandez. Ces choix se règlent dans l’iPhone.</p>
+      <div class="perm-row">
+        <p class="perm-name">Position</p>
+        <p class="perm-status" id="perm-location-status">Vérification…</p>
+      </div>
+      <div class="perm-row">
+        <p class="perm-name">Micro</p>
+        <p class="perm-status" id="perm-mic-status">Vérification…</p>
+      </div>
+      <button type="button" class="btn-open-settings" id="btn-open-settings">Ouvrir les réglages de l’iPhone</button>
+    </section>
+  </main>
+  <footer class="site-footer" aria-label="Pied de page ParkEco">
+    <p><a href="/">Accueil</a> · <a href="/faq.html">FAQ</a></p>
+  </footer>
+  <nav class="app-tabbar" aria-label="Menu Parkeco">
+    <a class="app-tabbar-item" href="/" aria-label="Maison, retour à l’accueil">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8 3.6 11.1c-.4.3-.2.9.3.9H6v7.2c0 .5.4.9.9.9h3.4v-5.2h3.4v5.2h3.4c.5 0 .9-.4.9-.9V12h2.1c.5 0 .7-.6.3-.9L12 3.8z" fill="currentColor"/></svg>
+      <span>Maison</span>
+    </a>
+    <a class="app-tabbar-item" href="mailto:contact@parkeco.fr" aria-label="Contact, écrire à contact@parkeco.fr">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.2 7.2 7.8 6 7.8-6"/></svg>
+      <span>Contact</span>
+    </a>
+    <a class="app-tabbar-item" href="/confidentialite/" aria-label="Confidentialité">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 5.5 6.2v5.3c0 4.1 2.7 7.1 6.5 8.5 3.8-1.4 6.5-4.4 6.5-8.5V6.2L12 3.5z"/></svg>
+      <span>Confidentialité</span>
+    </a>
+    <a class="app-tabbar-item is-active" href="/parametres/" aria-label="Paramètres">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.3.6.9 1 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      <span>Paramètres</span>
+    </a>
+  </nav>
+  <script>
+    (function () {
+      var MIN = 100;
+      var MAX = 3000;
+      var STEP = 100;
+      var DEFAULT = 1000;
+      var KEY = "parkeco_search_radius_m";
+      var slider = document.getElementById("search-radius");
+      var valueEl = document.getElementById("search-radius-value");
+      var minusBtn = document.getElementById("search-radius-minus");
+      var plusBtn = document.getElementById("search-radius-plus");
+
+      function clamp(value) {
+        var stepped = Math.round(Number(value) / STEP) * STEP;
+        if (!isFinite(stepped)) return DEFAULT;
+        return Math.min(MAX, Math.max(MIN, stepped));
+      }
+
+      function readRadius() {
+        try {
+          var raw = localStorage.getItem(KEY);
+          if (raw == null || raw === "") return DEFAULT;
+          return clamp(raw);
+        } catch (e) {
+          return DEFAULT;
+        }
+      }
+
+      function writeRadius(value) {
+        try { localStorage.setItem(KEY, String(value)); } catch (e) {}
+      }
+
+      function render(value) {
+        slider.value = String(value);
+        valueEl.textContent = value + " m";
+        minusBtn.disabled = value <= MIN;
+        plusBtn.disabled = value >= MAX;
+      }
+
+      function setRadius(value) {
+        var next = clamp(value);
+        writeRadius(next);
+        render(next);
+      }
+
+      render(readRadius());
+      slider.addEventListener("input", function () { setRadius(slider.value); });
+      minusBtn.addEventListener("click", function () { setRadius(Number(slider.value) - STEP); });
+      plusBtn.addEventListener("click", function () { setRadius(Number(slider.value) + STEP); });
+    })();
+    (function () {
+      var KEY = "parkeco_paris_respire_zones";
+      var input = document.getElementById("paris-respire-zones");
+      if (!input) return;
+
+      function readEnabled() {
+        try {
+          var raw = localStorage.getItem(KEY);
+          if (raw == null || raw === "") return true;
+          return raw !== "0" && raw !== "false";
+        } catch (e) {
+          return true;
+        }
+      }
+
+      function writeEnabled(enabled) {
+        try { localStorage.setItem(KEY, enabled ? "1" : "0"); } catch (e) {}
+      }
+
+      input.checked = readEnabled();
+      input.addEventListener("change", function () {
+        writeEnabled(input.checked);
+      });
+    })();
+    (function () {
+      if (!window.PARKECO_NATIVE_APP) return;
+      var locationEl = document.getElementById("perm-location-status");
+      var micEl = document.getElementById("perm-mic-status");
+      var openBtn = document.getElementById("btn-open-settings");
+      if (!locationEl || !micEl || !openBtn) return;
+
+      function plugin(name) {
+        try {
+          return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins[name] || null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function normalize(state) {
+        var value = String(state || "").toLowerCase();
+        if (value === "granted" || value === "authorized") return "granted";
+        if (value === "denied" || value === "restricted") return "denied";
+        return "prompt";
+      }
+
+      function labelFor(kind, state) {
+        if (kind === "location") {
+          if (state === "granted") return "autorisée";
+          if (state === "denied") return "refusée";
+          return "pas encore demandée";
+        }
+        if (state === "granted") return "autorisé";
+        if (state === "denied") return "refusé";
+        return "pas encore demandé";
+      }
+
+      function render(el, kind, state) {
+        el.textContent = labelFor(kind, state);
+        el.classList.remove("is-granted", "is-denied", "is-prompt");
+        el.classList.add(state === "granted" ? "is-granted" : state === "denied" ? "is-denied" : "is-prompt");
+      }
+
+      function queryPermission(name) {
+        if (!navigator.permissions || typeof navigator.permissions.query !== "function") {
+          return Promise.resolve(null);
+        }
+        return navigator.permissions.query({ name: name }).then(function (result) {
+          return normalize(result && result.state);
+        }).catch(function () {
+          return null;
+        });
+      }
+
+      function readLocation() {
+        var geo = plugin("Geolocation");
+        if (geo && typeof geo.checkPermissions === "function") {
+          return geo.checkPermissions().then(function (status) {
+            return normalize(status && status.location);
+          }).catch(function () {
+            return "denied";
+          });
+        }
+        return queryPermission("geolocation").then(function (state) {
+          return state || "prompt";
+        });
+      }
+
+      function readNativeMic() {
+        var cap = window.Capacitor;
+        if (cap && typeof cap.nativePromise === "function") {
+          return cap.nativePromise("ParkecoPermissions", "checkMicrophone").then(function (status) {
+            return normalize(status && status.microphone);
+          });
+        }
+        var nativePerms = plugin("ParkecoPermissions");
+        if (nativePerms && typeof nativePerms.checkMicrophone === "function") {
+          return nativePerms.checkMicrophone().then(function (status) {
+            return normalize(status && status.microphone);
+          });
+        }
+        return Promise.reject(new Error("micro natif indisponible"));
+      }
+
+      function readMic() {
+        return readNativeMic().catch(function () {
+          return queryPermission("microphone").then(function (state) {
+            if (state === "granted" || state === "denied") return state;
+            return "prompt";
+          });
+        });
+      }
+
+      function refresh() {
+        readLocation().then(function (state) { render(locationEl, "location", state); });
+        readMic().then(function (state) { render(micEl, "mic", state); });
+      }
+
+      openBtn.addEventListener("click", function () {
+        var cap = window.Capacitor;
+        if (cap && typeof cap.nativePromise === "function") {
+          cap.nativePromise("ParkecoPermissions", "openSettings").catch(function () {
+            window.location.href = "app-settings:";
+          });
+          return;
+        }
+        var nativePerms = plugin("ParkecoPermissions");
+        if (nativePerms && typeof nativePerms.openSettings === "function") {
+          nativePerms.openSettings().catch(function () {
+            window.location.href = "app-settings:";
+          });
+          return;
+        }
+        window.location.href = "app-settings:";
+      });
+
+      refresh();
+      window.addEventListener("pageshow", refresh);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) refresh();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -26,7 +26,60 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <!-- build: v18.87 -->
+  <!-- build: v19.06 -->
+  <script>
+    (function () {
+      function detectParkecoNativeApp() {
+        try {
+          if (/\bParkecoApp\b/.test(navigator.userAgent || "")) return true;
+          var cap = window.Capacitor;
+          if (cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform()) return true;
+          if (cap && cap.isNative === true) return true;
+        } catch (e) {}
+        return false;
+      }
+      window.PARKECO_NATIVE_APP = detectParkecoNativeApp();
+      if (window.PARKECO_NATIVE_APP) {
+        document.documentElement.classList.add("parkeco-native-app");
+        var splashSeen = false;
+        try { splashSeen = sessionStorage.getItem("parkeco_app_splash_seen") === "1"; } catch (e) {}
+        if (!splashSeen) document.documentElement.classList.add("parkeco-app-splash");
+      }
+    })();
+  </script>
+  <style>
+    #parkeco-app-splash { display:none; }
+    html.parkeco-app-splash,
+    html.parkeco-app-splash body { background:#0b1020; }
+    html.parkeco-app-splash #parkeco-app-splash {
+      display:flex;
+      position:fixed;
+      inset:0;
+      z-index:100000;
+      align-items:center;
+      justify-content:center;
+      background:#0b1020;
+      color:#fff;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      opacity:1;
+      transition:opacity .18s ease;
+    }
+    html.parkeco-app-splash #parkeco-app-splash.is-hiding { opacity:0; pointer-events:none; }
+    .parkeco-app-splash-brand {
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:18px;
+    }
+    .parkeco-app-splash-logo { width:88px; height:88px; display:block; }
+    .parkeco-app-splash-name {
+      margin:0;
+      font-size:2rem;
+      font-weight:700;
+      letter-spacing:-0.4px;
+      color:#fff;
+    }
+  </style>
   <script src="/routage/ors_key.js" onerror="window.PARKECO_ORS_KEY=window.PARKECO_ORS_KEY||''"></script>
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
@@ -81,6 +134,45 @@
     }
     .header-logo { width:40px; height:40px; flex-shrink:0; }
     .header-brand-name { font-size:1.85rem; font-weight:700; letter-spacing:-0.3px; color:#fff; }
+    .header-subtitle-row { display:contents; }
+    .btn-subtitle-toggle { display:none; }
+    html.parkeco-native-app .header-subtitle-row {
+      display:flex;
+      align-items:flex-start;
+      gap:8px;
+      margin:0 0 10px;
+    }
+    html.parkeco-native-app .header-subtitle-row .header-subtitle {
+      flex:1;
+      min-width:0;
+      margin:0;
+    }
+    html.parkeco-native-app .btn-subtitle-toggle {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      flex-shrink:0;
+      width:28px;
+      height:28px;
+      margin:0;
+      padding:0;
+      border:1px solid #2b376f;
+      border-radius:8px;
+      background:#0e1440;
+      color:#fff;
+      font-size:1.15rem;
+      font-weight:700;
+      line-height:1;
+      cursor:pointer;
+    }
+    html.parkeco-native-app .header-welcome-texts { flex:1; min-width:0; }
+    html.parkeco-native-app.app-welcome-collapsed .header-welcome-texts { display:none; }
+    html.parkeco-native-app.app-welcome-collapsed .header-subtitle-row {
+      justify-content:flex-end;
+      margin:0 0 8px;
+    }
+    html.parkeco-native-app .header-home-icon,
+    html.parkeco-native-app .header-home-spacer { display:none !important; }
     .header-subtitle {
       margin:0 0 12px;
       font-size:1.05rem;
@@ -119,6 +211,17 @@
       font-weight:400;
       line-height:1.5;
     }
+    .header-intro--respire {
+      margin:8px 0 0;
+      font-size:.84rem;
+      font-weight:700;
+      color:#4ade80;
+      line-height:1.45;
+    }
+    .header-intro--respire .brand-inline,
+    .header-intro--respire .brand-inline-name,
+    .header-intro--respire .brand-eco { color:#4ade80; }
+    .header-intro--respire[hidden] { display:none !important; }
     .header-intro-trust-rest {
       color:inherit;
       font-weight:inherit;
@@ -200,6 +303,7 @@
     .news-panel { grid-column:1; grid-row:2; min-height:0; align-self:stretch; overflow-y:auto; }
     body.has-results #news-panel { display:none !important; }
     body.actu-app #news-panel { display:none !important; }
+    html.parkeco-native-app #news-panel { display:none !important; }
     body.actu-app .header-intro--trust { display:none; }
     body.actu-app #copy-body.header-intro--body {
       color:#fff;
@@ -497,6 +601,53 @@
       touch-action:manipulation;
     }
     .site-footer a:hover { text-decoration:underline; }
+    .app-tabbar { display:none; }
+    html.parkeco-native-app .site-footer { display:none !important; }
+    html.parkeco-native-app {
+      --parkeco-app-tabbar-space: calc(55px + max(6px, env(safe-area-inset-bottom)));
+    }
+    html.parkeco-native-app .app-tabbar {
+      display:flex;
+      flex-shrink:0;
+      margin-top:auto;
+      position:relative;
+      z-index:1300;
+      border-top:1px solid #263069;
+      background:rgba(11,16,32,.98);
+      padding:6px 8px max(6px, env(safe-area-inset-bottom));
+    }
+    .app-tabbar-item {
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:3px;
+      min-height:48px;
+      color:#9aa9ff;
+      text-decoration:none;
+      font-size:.68rem;
+      font-weight:600;
+      line-height:1.1;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .app-tabbar-item svg {
+      width:22px;
+      height:22px;
+      display:block;
+    }
+    .app-tabbar-item.is-active { color:#fff; }
+    html.parkeco-native-app .app-tabbar-item {
+      min-width:0;
+      font-size:.62rem;
+      padding:0 2px;
+    }
+    html.parkeco-native-app .app-tabbar-item span {
+      max-width:100%;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
     .item-clickable {
       cursor:pointer;
       transition:border-color .15s, background .15s, box-shadow .15s;
@@ -511,6 +662,37 @@
       box-shadow:0 0 0 1px rgba(255, 159, 26, 0.35);
     }
     .item-hint { font-size:.75rem; color:#7d8fd6; margin-top:6px; }
+    .item-actions {
+      display:flex;
+      gap:8px;
+      margin-top:10px;
+    }
+    .btn-item-detail,
+    .item-actions .btn-go-google {
+      flex:1 1 0;
+      min-width:0;
+      height:40px;
+      padding:0 10px;
+      border-radius:10px;
+      font-size:.82rem;
+      font-weight:600;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+      line-height:1;
+      white-space:nowrap;
+      text-decoration:none;
+      touch-action:manipulation;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .btn-item-detail {
+      border:1px solid #3b82f6;
+      background:#1a2253;
+      color:#bfdbfe;
+      cursor:pointer;
+    }
+    .btn-item-detail:hover { background:#243067; }
     .result-respire-warning {
       margin-top:8px;
       padding:6px 10px;
@@ -1401,6 +1583,10 @@
         margin-top:10px;
         font-size:.78rem;
       }
+      .header-intro--respire {
+        margin-top:6px;
+        font-size:.78rem;
+      }
       body.actu-app #copy-body.header-intro--body {
         font-size:.92rem;
         margin:0 0 10px;
@@ -1495,6 +1681,62 @@
       }
       body.has-results #news-panel,
       body.address-entry-active:not(.has-results) #news-panel { display:none !important; }
+      html.parkeco-native-app #news-panel { display:none !important; }
+      html.parkeco-native-app .site-footer { display:none !important; }
+      html.parkeco-native-app .search-form {
+        display:grid;
+        grid-template-columns:auto minmax(0,1fr) auto;
+        align-items:center;
+        column-gap:6px;
+        row-gap:8px;
+      }
+      html.parkeco-native-app .address-row,
+      html.parkeco-native-app .address-wrap {
+        display:contents;
+      }
+      html.parkeco-native-app .address-row label,
+      html.parkeco-native-app .btn-search {
+        display:none !important;
+      }
+      html.parkeco-native-app .btn-locate {
+        grid-column:1;
+        grid-row:1;
+        min-height:42px;
+        width:42px;
+        min-width:42px;
+        padding:8px;
+        justify-content:center;
+        gap:0;
+      }
+      html.parkeco-native-app .btn-locate svg {
+        width:18px;
+        height:18px;
+      }
+      html.parkeco-native-app #text-btn-position {
+        display:none;
+      }
+      html.parkeco-native-app #address {
+        grid-column:2;
+        grid-row:1;
+      }
+      html.parkeco-native-app .btn-voice {
+        grid-column:3;
+        grid-row:1;
+        position:static;
+        width:42px;
+        height:42px;
+        display:inline-flex !important;
+      }
+      html.parkeco-native-app #address-suggestions {
+        grid-column:1 / -1;
+        grid-row:2;
+      }
+      html.parkeco-native-app body.has-results .header-compact-brand .header-brand,
+      html.parkeco-native-app body.address-entry-active:not(.has-results) .header-brand {
+        display:flex;
+        justify-content:flex-start;
+        grid-template-columns:none;
+      }
       .address-row { min-width:0; }
       .address-row label {
         min-width:0;
@@ -1560,6 +1802,8 @@
         overscroll-behavior:contain;
       }
       body.address-entry-active:not(.has-results) .header-subtitle,
+      body.address-entry-active:not(.has-results) .header-subtitle-row,
+      body.address-entry-active:not(.has-results) .btn-subtitle-toggle,
       body.address-entry-active:not(.has-results) .header-intro {
         display:none;
       }
@@ -1718,6 +1962,13 @@
       }
       body.detail-open header { visibility:hidden; }
       body.detail-open .detail-stack.open { visibility:visible; }
+      html.parkeco-native-app body.detail-open .detail-stack {
+        bottom:var(--parkeco-app-tabbar-space);
+        padding-bottom:8px;
+      }
+      html.parkeco-native-app body.detail-open .app-tabbar {
+        z-index:2100;
+      }
       .paris-respire-legend {
         left:auto;
         right:8px;
@@ -1739,6 +1990,8 @@
       .paris-respire-legend-detail { display:none !important; }
       .paris-respire-legend-short { display:inline !important; }
       body.has-results:has(.app-main.view-map) .site-footer { display:none !important; }
+      html.parkeco-native-app body.has-results:has(.app-main.view-map) .site-footer,
+      html.parkeco-native-app .site-footer { display:none !important; }
     }
   </style>
   <script type="application/ld+json" id="seo-parking-jsonld">
@@ -1876,6 +2129,39 @@
   </script>
 </head>
 <body class="has-results">
+  <div id="parkeco-app-splash" aria-hidden="true">
+    <div class="parkeco-app-splash-brand">
+      <svg class="parkeco-app-splash-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="splash-pk-lavender" x1="18%" y1="12%" x2="88%" y2="92%">
+            <stop offset="0%" stop-color="#c7d2fe"/>
+            <stop offset="55%" stop-color="#a7b4ff"/>
+            <stop offset="100%" stop-color="#7c89e8"/>
+          </linearGradient>
+        </defs>
+        <circle cx="16" cy="16" r="13" fill="url(#splash-pk-lavender)" stroke="#ffffff" stroke-width="2"/>
+        <text x="16" y="21.5" text-anchor="middle" fill="#ffffff" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="15" font-weight="800">P</text>
+      </svg>
+      <p class="parkeco-app-splash-name">Parkeco</p>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var splash = document.getElementById("parkeco-app-splash");
+      if (!window.PARKECO_NATIVE_APP || !document.documentElement.classList.contains("parkeco-app-splash")) {
+        if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+        return;
+      }
+      window.setTimeout(function () {
+        if (splash) splash.classList.add("is-hiding");
+        window.setTimeout(function () {
+          document.documentElement.classList.remove("parkeco-app-splash");
+          if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+          try { sessionStorage.setItem("parkeco_app_splash_seen", "1"); } catch (e) {}
+        }, 180);
+      }, 500);
+    })();
+  </script>
   <header>
     <div id="header-welcome" class="header-welcome">
       <a class="header-brand" href="/" aria-label="ParkEco — accueil">
@@ -1898,10 +2184,28 @@
         </span>
         <span class="header-home-spacer" aria-hidden="true"></span>
       </a>
-      <p class="header-subtitle" id="copy-subtitle">À Paris, se garer dans la rue coûte généralement plus cher qu'un parking public.</p>
-      <p class="header-intro header-intro--lead" id="copy-lead">Un SUV peut payer jusqu'à 54 €/h dans la rue, alors que certains parkings publics sécurisés sont accessibles dès 3 €/h.</p>
-      <p class="header-intro header-intro--body" id="copy-body">Trouvez le parking sécurisé le plus proche à Paris et comparez son coût avec celui du stationnement en voirie.</p>
-      <p class="header-intro header-intro--trust"><span class="brand-inline" aria-label="ParkEco"><svg class="brand-inline-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="brand-inline-pk-lavender" x1="18%" y1="12%" x2="88%" y2="92%"><stop offset="0%" stop-color="#c7d2fe"/><stop offset="55%" stop-color="#a7b4ff"/><stop offset="100%" stop-color="#7c89e8"/></linearGradient></defs><circle cx="16" cy="16" r="13" fill="url(#brand-inline-pk-lavender)" stroke="#ffffff" stroke-width="2"/><text x="16" y="21.5" text-anchor="middle" fill="#ffffff" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="15" font-weight="800">P</text></svg><span class="brand-inline-name">Park<span class="brand-eco">Eco</span></span></span> <span id="copy-trust">référence uniquement des parkings réellement accessibles au public.</span></p>
+      <div class="header-subtitle-row">
+        <div class="header-welcome-texts">
+          <p class="header-subtitle" id="copy-subtitle">À Paris, se garer dans la rue coûte généralement plus cher qu'un parking public.</p>
+          <p class="header-intro header-intro--lead" id="copy-lead">Un SUV peut payer jusqu'à 54 €/h dans la rue, alors que certains parkings publics sécurisés sont accessibles dès 3 €/h.</p>
+          <p class="header-intro header-intro--body" id="copy-body">Trouvez le parking sécurisé le plus proche à Paris et comparez son coût avec celui du stationnement en voirie.</p>
+          <p class="header-intro header-intro--trust"><span class="brand-inline" aria-label="ParkEco"><svg class="brand-inline-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="brand-inline-pk-lavender" x1="18%" y1="12%" x2="88%" y2="92%"><stop offset="0%" stop-color="#c7d2fe"/><stop offset="55%" stop-color="#a7b4ff"/><stop offset="100%" stop-color="#7c89e8"/></linearGradient></defs><circle cx="16" cy="16" r="13" fill="url(#brand-inline-pk-lavender)" stroke="#ffffff" stroke-width="2"/><text x="16" y="21.5" text-anchor="middle" fill="#ffffff" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="15" font-weight="800">P</text></svg><span class="brand-inline-name">Park<span class="brand-eco">Eco</span></span></span> <span id="copy-trust">référence uniquement des parkings réellement accessibles au public.</span></p>
+          <p class="header-intro header-intro--respire" id="copy-respire-we" hidden><span class="brand-inline" aria-label="ParkEco"><svg class="brand-inline-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="brand-inline-pk-lavender-respire" x1="18%" y1="12%" x2="88%" y2="92%"><stop offset="0%" stop-color="#c7d2fe"/><stop offset="55%" stop-color="#a7b4ff"/><stop offset="100%" stop-color="#7c89e8"/></linearGradient></defs><circle cx="16" cy="16" r="13" fill="url(#brand-inline-pk-lavender-respire)" stroke="#ffffff" stroke-width="2"/><text x="16" y="21.5" text-anchor="middle" fill="#ffffff" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="15" font-weight="800">P</text></svg><span class="brand-inline-name">Park<span class="brand-eco">Eco</span></span></span> affiche les zones Paris Respire le WE</p>
+        </div>
+        <button type="button" class="btn-subtitle-toggle" id="btn-subtitle-toggle" aria-expanded="true" aria-controls="copy-subtitle" aria-label="Masquer les textes">+</button>
+      </div>
+      <script>
+        (function () {
+          if (!window.PARKECO_NATIVE_APP) return;
+          var btn = document.getElementById("btn-subtitle-toggle");
+          if (!btn) return;
+          btn.addEventListener("click", function () {
+            var collapsed = document.documentElement.classList.toggle("app-welcome-collapsed");
+            btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+            btn.setAttribute("aria-label", collapsed ? "Afficher les textes" : "Masquer les textes");
+          });
+        })();
+      </script>
     </div>
     <div id="header-compact" class="header-compact">
       <div class="header-compact-brand">
@@ -1983,7 +2287,7 @@
         <div class="results-area">
           <div class="results-scroll" id="results-scroll">
             <div class="list" id="results" data-seo-prerendered="1"><div class="muted results-summary" style="margin-bottom:10px;"><h1 class="results-seo-heading">Tour Eiffel : 6 parkings</h1></div>
-        <div class="item item-clickable" data-parking-id="pk_0137_bateaux-parisiens" role="button" tabindex="0" aria-label="Voir le détail — Bateaux parisiens">
+        <div class="item" data-parking-id="pk_0137_bateaux-parisiens">
           <div style="display:flex;align-items:center;gap:8px;justify-content:space-between;">
             <strong class="result-title">
               <span class="result-marker result-marker-best">P</span>
@@ -1993,9 +2297,12 @@
           </div>
           <div>Bateaux parisiens</div>
           <div class="parking-info">INDIGO<span class="info-sep">·</span>54 places</div>
-          <div class="item-hint">Appuyer pour adresse, photo et avis</div>
+          <div class="item-actions">
+            <button type="button" class="btn-item-detail" data-parking-id="pk_0137_bateaux-parisiens">Info parking</button>
+            <a class="btn-go-google item-go" href="https://www.google.com/maps/dir/?api=1&amp;destination=48.860385,2.293565&amp;travelmode=driving" title="Itinéraire voiture Google Maps" aria-label="Y aller en voiture avec Google Maps"><span>Y aller</span></a>
+          </div>
         </div>
-        <div class="item item-clickable" data-parking-id="pk_0136_quai-branly-tour-eiffel" role="button" tabindex="0" aria-label="Voir le détail — Saemes parking quai branly-tour eiffel">
+        <div class="item" data-parking-id="pk_0136_quai-branly-tour-eiffel">
           <div style="display:flex;align-items:center;gap:8px;justify-content:space-between;">
             <strong class="result-title">
               <span class="result-marker result-marker-alt">P1</span>
@@ -2005,9 +2312,12 @@
           </div>
           <div>Saemes parking quai branly-tour eiffel</div>
           <div class="parking-info">SAEMES<span class="info-sep">·</span>543 places</div>
-          <div class="item-hint">Appuyer pour adresse, photo et avis</div>
+          <div class="item-actions">
+            <button type="button" class="btn-item-detail" data-parking-id="pk_0136_quai-branly-tour-eiffel">Info parking</button>
+            <a class="btn-go-google item-go" href="https://www.google.com/maps/dir/?api=1&amp;destination=48.861935,2.298733&amp;travelmode=driving" title="Itinéraire voiture Google Maps" aria-label="Y aller en voiture avec Google Maps"><span>Y aller</span></a>
+          </div>
         </div>
-        <div class="item item-clickable" data-parking-id="pk_0134_parc-saint-dominique" role="button" tabindex="0" aria-label="Voir le détail — Parking saint-dominique tour eiffel">
+        <div class="item" data-parking-id="pk_0134_parc-saint-dominique">
           <div style="display:flex;align-items:center;gap:8px;justify-content:space-between;">
             <strong class="result-title">
               <span class="result-marker result-marker-alt">P2</span>
@@ -2017,9 +2327,12 @@
           </div>
           <div>Parking saint-dominique tour eiffel</div>
           <div class="parking-info">SAEMES<span class="info-sep">·</span>543 places</div>
-          <div class="item-hint">Appuyer pour adresse, photo et avis</div>
+          <div class="item-actions">
+            <button type="button" class="btn-item-detail" data-parking-id="pk_0134_parc-saint-dominique">Info parking</button>
+            <a class="btn-go-google item-go" href="https://www.google.com/maps/dir/?api=1&amp;destination=48.8583392,2.3022074&amp;travelmode=driving" title="Itinéraire voiture Google Maps" aria-label="Y aller en voiture avec Google Maps"><span>Y aller</span></a>
+          </div>
         </div>
-        <div class="item item-clickable" data-parking-id="pk_0135_square-de-robiac" role="button" tabindex="0" aria-label="Voir le détail — Parking indigo paris joffre ecole militaire">
+        <div class="item" data-parking-id="pk_0135_square-de-robiac">
           <div style="display:flex;align-items:center;gap:8px;justify-content:space-between;">
             <strong class="result-title">
               <span class="result-marker result-marker-alt">P3</span>
@@ -2029,9 +2342,12 @@
           </div>
           <div>Parking indigo paris joffre ecole militaire</div>
           <div class="parking-info">INDIGO<span class="info-sep">·</span>929 places</div>
-          <div class="item-hint">Appuyer pour adresse, photo et avis</div>
+          <div class="item-actions">
+            <button type="button" class="btn-item-detail" data-parking-id="pk_0135_square-de-robiac">Info parking</button>
+            <a class="btn-go-google item-go" href="https://www.google.com/maps/dir/?api=1&amp;destination=48.8519176,2.3011341&amp;travelmode=driving" title="Itinéraire voiture Google Maps" aria-label="Y aller en voiture avec Google Maps"><span>Y aller</span></a>
+          </div>
         </div>
-        <div class="item item-clickable" data-parking-id="pk_0032_joffre" role="button" tabindex="0" aria-label="Voir le détail — Joffre">
+        <div class="item" data-parking-id="pk_0032_joffre">
           <div style="display:flex;align-items:center;gap:8px;justify-content:space-between;">
             <strong class="result-title">
               <span class="result-marker result-marker-alt">P4</span>
@@ -2041,9 +2357,12 @@
           </div>
           <div>Joffre</div>
           <div class="parking-info">INDIGO<span class="info-sep">·</span>692 places</div>
-          <div class="item-hint">Appuyer pour adresse, photo et avis</div>
+          <div class="item-actions">
+            <button type="button" class="btn-item-detail" data-parking-id="pk_0032_joffre">Info parking</button>
+            <a class="btn-go-google item-go" href="https://www.google.com/maps/dir/?api=1&amp;destination=48.85422717,2.30520683&amp;travelmode=driving" title="Itinéraire voiture Google Maps" aria-label="Y aller en voiture avec Google Maps"><span>Y aller</span></a>
+          </div>
         </div>
-        <div class="item item-clickable" data-parking-id="pk_0001_alma-george-v" role="button" tabindex="0" aria-label="Voir le détail — Alma george v">
+        <div class="item" data-parking-id="pk_0001_alma-george-v">
           <div style="display:flex;align-items:center;gap:8px;justify-content:space-between;">
             <strong class="result-title">
               <span class="result-marker result-marker-alt">P5</span>
@@ -2053,7 +2372,10 @@
           </div>
           <div>Alma george v</div>
           <div class="parking-info">INDIGO<span class="info-sep">·</span>232 places</div>
-          <div class="item-hint">Appuyer pour adresse, photo et avis</div>
+          <div class="item-actions">
+            <button type="button" class="btn-item-detail" data-parking-id="pk_0001_alma-george-v">Info parking</button>
+            <a class="btn-go-google item-go" href="https://www.google.com/maps/dir/?api=1&amp;destination=48.86532864,2.30157196&amp;travelmode=driving" title="Itinéraire voiture Google Maps" aria-label="Y aller en voiture avec Google Maps"><span>Y aller</span></a>
+          </div>
         </div><noscript><p class="muted" style="margin:8px 0 0;">La carte interactive nécessite JavaScript ; la liste ci-dessus reste consultable.</p></noscript></div>
             <div id="seo-know-more-slot"><details class="seo-know-more">
   <summary class="seo-know-more-summary">En savoir plus sur le stationnement à la Tour Eiffel</summary>
@@ -2122,6 +2444,24 @@
   <footer class="site-footer" aria-label="Pied de page ParkEco">
     <p><a href="/zones-desservies/">Toutes les zones desservies</a> · <a href="/faq.html">FAQ</a> · <a href="/">Accueil</a></p>
   </footer>
+  <nav class="app-tabbar" aria-label="Menu Parkeco">
+    <a class="app-tabbar-item is-active" href="/" aria-label="Maison, retour à l’accueil">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8 3.6 11.1c-.4.3-.2.9.3.9H6v7.2c0 .5.4.9.9.9h3.4v-5.2h3.4v5.2h3.4c.5 0 .9-.4.9-.9V12h2.1c.5 0 .7-.6.3-.9L12 3.8z" fill="currentColor"/></svg>
+      <span>Maison</span>
+    </a>
+    <a class="app-tabbar-item" href="mailto:contact@parkeco.fr" aria-label="Contact, écrire à contact@parkeco.fr">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.2 7.2 7.8 6 7.8-6"/></svg>
+      <span>Contact</span>
+    </a>
+    <a class="app-tabbar-item" href="/confidentialite/" aria-label="Confidentialité">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 5.5 6.2v5.3c0 4.1 2.7 7.1 6.5 8.5 3.8-1.4 6.5-4.4 6.5-8.5V6.2L12 3.5z"/></svg>
+      <span>Confidentialité</span>
+    </a>
+    <a class="app-tabbar-item" href="/parametres/" aria-label="Paramètres">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.3.6.9 1 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      <span>Paramètres</span>
+    </a>
+  </nav>
 
   <script>
     // --- Données en mémoire (après chargement fichier) ---
@@ -2155,7 +2495,7 @@
     const SEARCH_HISTORY_KEY = "parkeco_search_history";
     const SEARCH_HISTORY_MAX = 8;
     const SEARCH_HISTORY = loadSearchHistory();
-    const APP_VERSION = "18.87";
+    const APP_VERSION = "19.06";
     let bootGeneration = 0;
     const OVERVIEW_NAME_ZOOM = 14;
     const WELCOME_MAP_CENTER = [48.8566, 2.3522];
@@ -2187,6 +2527,7 @@
       "05": "Riverains, secours, livraisons, transports, deux-roues, taxis"
     };
     const PARIS_RESPIRE_BUFFER_MIN = 60;
+    const PARIS_RESPIRE_ZONES_STORAGE_KEY = "parkeco_paris_respire_zones";
     const PARIS_WEEKDAY_IDX = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
     let parisRespireActiveCache = { at: 0, key: "", features: [] };
     let parisRespireLayerMode = "";
@@ -2374,6 +2715,27 @@
       return features.filter(f => isParisRespireZoneActiveNow(f.properties || {}, now));
     }
 
+    function parisRespireZonesEnabled(){
+      try {
+        const raw = localStorage.getItem(PARIS_RESPIRE_ZONES_STORAGE_KEY);
+        if(raw == null || raw === "") return true;
+        return raw !== "0" && raw !== "false";
+      } catch(e) {
+        return true;
+      }
+    }
+
+    function isParisWeekendNow(now = getParisRespireNow()){
+      const weekdayIdx = parisDateParts(now).weekdayIdx;
+      return weekdayIdx === 0 || weekdayIdx === 6;
+    }
+
+    function updateParisRespireWelcomeNote(){
+      const el = document.getElementById("copy-respire-we");
+      if(!el) return;
+      el.hidden = !(isParisWeekendNow() && parisRespireZonesEnabled());
+    }
+
     async function getActiveParisRespireFeaturesCached(){
       const cacheKey = getParisRespireNowCacheKey();
       const now = getParisRespireNow();
@@ -2409,6 +2771,11 @@
       if(isParisRespireActuPage()) return;
       if(!map && !isMobileLayout()) initMap();
       if(!map) return;
+      if(!parisRespireZonesEnabled()){
+        clearParisRespireLayer();
+        hideParisRespireMapLegend();
+        return;
+      }
       const active = await getActiveParisRespireFeaturesCached();
       console.info(
         `Paris Respire — ${active.length} zone(s) active(s) ` +
@@ -2986,6 +3353,9 @@
       if(addressInput && search.placeholder_adresse){
         addressInput.placeholder = search.placeholder_adresse;
       }
+      if(addressInput && window.PARKECO_NATIVE_APP){
+        addressInput.placeholder = "Adresse, lieu ou arrondissement";
+      }
       const searchBtn = document.getElementById("btn-search");
       if(searchBtn){
         if(search.btn_rechercher) setTextById("text-btn-search", search.btn_rechercher);
@@ -3130,7 +3500,8 @@
       }
       const keepActive = document.activeElement === input
         || !!input?.value.trim()
-        || box?.classList.contains("open");
+        || box?.classList.contains("open")
+        || document.body.classList.contains("voice-search-active");
       setAddressEntryActive(keepActive);
     }
 
@@ -3302,9 +3673,12 @@
         initMap();
         if(!map) return;
       }
-      if(!isActuZoneToolPage()){
+        if(!isActuZoneToolPage() && parisRespireZonesEnabled()){
         const active = await getActiveParisRespireFeaturesCached();
         if(active.length) await ensureParisRespireZonesLayer();
+      } else if(!isActuZoneToolPage()){
+        clearParisRespireLayer();
+        hideParisRespireMapLegend();
       }
       await showOverviewParkingMarkers();
     }
@@ -4357,6 +4731,7 @@
       if(gen !== bootGeneration) return;
 
       await loadTextes();
+      updateParisRespireWelcomeNote();
       if(gen !== bootGeneration) return;
 
       await loadDefaultBase();
@@ -5345,6 +5720,7 @@
       if(isParisRespireActuPage()) return;
       setTimeout(async () => {
         if(!map || document.body.classList.contains("has-results")) return;
+        if(!parisRespireZonesEnabled()) return;
         const active = await getActiveParisRespireFeaturesCached();
         if(!active.length) return;
         if(parisRespireLayerOnMap()) return;
@@ -5378,6 +5754,11 @@
             return true;
           }
         } else {
+          if(!parisRespireZonesEnabled()){
+            clearParisRespireLayer();
+            hideParisRespireMapLegend();
+            return false;
+          }
           featureList = getActiveParisRespireFeatures(urban.features || [], getParisRespireNow());
           parisRespireActiveCache = {
             at: Date.now(),
@@ -6205,8 +6586,14 @@
       const zoneWarningHtml = options.zoneWarning
         ? `<div class="result-respire-warning" role="note">${escapeHtml(options.zoneWarning)}</div>`
         : "";
+      const goHref = (p.lat != null && p.lon != null)
+        ? googleMapsUrl(p.lat, p.lon, CURRENT_GPS_POSITION)
+        : "";
+      const goBtn = goHref
+        ? `<a class="btn-go-google item-go" href="${escapeHtml(goHref)}" title="Itinéraire voiture Google Maps" aria-label="Y aller en voiture avec Google Maps">${ICON_GOOGLE}<span>Y aller</span></a>`
+        : "";
       return `
-        <div class="item item-clickable" data-parking-id="${parkingId}" role="button" tabindex="0" aria-label="Voir le détail — ${escapeHtml(displayParkingName(p.name))}">
+        <div class="item" data-parking-id="${parkingId}">
           <div style="display:flex;align-items:center;gap:8px;justify-content:space-between;">
             <strong class="result-title">
               <span class="result-marker ${markerClass}">${markerText}</span>
@@ -6217,7 +6604,10 @@
           <div>${escapeHtml(displayParkingName(p.name))}</div>
           ${parkingInfoHtml(p)}
           ${zoneWarningHtml}
-          <div class="item-hint">Appuyer pour adresse, photo et avis</div>
+          <div class="item-actions">
+            <button type="button" class="btn-item-detail" data-parking-id="${parkingId}">Info parking</button>
+            ${goBtn}
+          </div>
         </div>`;
     }
 
@@ -6286,13 +6676,35 @@
     }
 
     const SEARCH_RADIUS_M = 1000;
+    const SEARCH_RADIUS_MIN_M = 100;
+    const SEARCH_RADIUS_MAX_M = 3000;
+    const SEARCH_RADIUS_STEP_M = 100;
+    const SEARCH_RADIUS_STORAGE_KEY = "parkeco_search_radius_m";
     const JUILLET_14_SEARCH_RADIUS_M = 2000;
 
-    function searchRadiusM(destinationInClosedZone = false){
-      if(is14JuilletActuPage() || isVisitePapeActuPage()){
-        return destinationInClosedZone ? JUILLET_14_SEARCH_RADIUS_M : SEARCH_RADIUS_M;
+    function clampSearchRadiusM(value){
+      const stepped = Math.round(Number(value) / SEARCH_RADIUS_STEP_M) * SEARCH_RADIUS_STEP_M;
+      if(!Number.isFinite(stepped)) return SEARCH_RADIUS_M;
+      return Math.min(SEARCH_RADIUS_MAX_M, Math.max(SEARCH_RADIUS_MIN_M, stepped));
+    }
+
+    function currentSearchRadiusM(){
+      if(!window.PARKECO_NATIVE_APP) return SEARCH_RADIUS_M;
+      try {
+        const raw = localStorage.getItem(SEARCH_RADIUS_STORAGE_KEY);
+        if(raw == null || raw === "") return SEARCH_RADIUS_M;
+        return clampSearchRadiusM(raw);
+      } catch(e) {
+        return SEARCH_RADIUS_M;
       }
-      return SEARCH_RADIUS_M;
+    }
+
+    function searchRadiusM(destinationInClosedZone = false){
+      const baseRadiusM = currentSearchRadiusM();
+      if(is14JuilletActuPage() || isVisitePapeActuPage()){
+        return destinationInClosedZone ? JUILLET_14_SEARCH_RADIUS_M : baseRadiusM;
+      }
+      return baseRadiusM;
     }
 
     function fmtSearchRadius(destinationInClosedZone = false){
@@ -6584,45 +6996,84 @@
       }
     }
 
-    function useCurrentLocation(){
-      if(PARKINGS.length === 0){
-        alert("La base des parkings n’est pas encore chargée.");
-        return;
+    function nativePlugin(name){
+      return window.Capacitor?.Plugins?.[name] || null;
+    }
+
+    function locationDeniedMessage(){
+      if(window.PARKECO_NATIVE_APP){
+        return "Autorisez la position dans Réglages > Parkeco > Position.";
+      }
+      return "Autorisez l’accès à votre position dans les réglages du navigateur.";
+    }
+
+    function showLocationStatus(message){
+      setResultsLayoutActive(true);
+      closeParkingDetail();
+      hideSuggestions();
+      const resBox = document.getElementById("results");
+      if(resBox) resBox.innerHTML = `<div class="muted">${escapeHtml(message)}</div>`;
+      if(isMobileLayout()) setMobileView("list");
+    }
+
+    async function readCurrentPosition(){
+      const geo = nativePlugin("Geolocation");
+      if(window.PARKECO_NATIVE_APP && geo?.getCurrentPosition){
+        if(geo.requestPermissions){
+          const perm = await geo.requestPermissions();
+          if(perm?.location === "denied"){
+            const err = new Error(locationDeniedMessage());
+            err.code = 1;
+            throw err;
+          }
+        }
+        return geo.getCurrentPosition({
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 60000
+        });
       }
       if(!navigator.geolocation){
-        alert("La géolocalisation n’est pas disponible sur ce navigateur.");
+        throw new Error("La géolocalisation n’est pas disponible.");
+      }
+      return new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 60000
+        });
+      });
+    }
+
+    async function useCurrentLocation(){
+      if(PARKINGS.length === 0){
+        alert("La base des parkings n’est pas encore chargée.");
         return;
       }
 
       const btn = document.getElementById('btnLocate');
       btn.disabled = true;
-      document.getElementById('results').innerHTML = `<div class="muted">Localisation en cours…</div>`;
+      showLocationStatus("Localisation en cours…");
 
-      navigator.geolocation.getCurrentPosition(
-        async (pos) => {
-          const lat = pos.coords.latitude;
-          const lon = pos.coords.longitude;
-          setGpsPosition(lat, lon);
-          try {
-            const origin = await reverseGeocode(lat, lon);
-            document.getElementById('address').value = origin.label;
-            await showNearestFromOrigin(origin);
-          } catch(err){
-            document.getElementById('results').innerHTML =
-              `<div class="muted">Impossible d’utiliser la position (${err.message}).</div>`;
-          } finally {
-            btn.disabled = false;
-          }
-        },
-        (err) => {
-          btn.disabled = false;
-          const msg = err.code === 1
-            ? "Autorisez l’accès à votre position dans les réglages du navigateur."
-            : "Position introuvable. Réessayez ou saisissez une adresse.";
-          document.getElementById('results').innerHTML = `<div class="muted">${msg}</div>`;
-        },
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
-      );
+      try {
+        const pos = await readCurrentPosition();
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+        setGpsPosition(lat, lon);
+        const origin = await reverseGeocode(lat, lon);
+        document.getElementById('address').value = origin.label;
+        await showNearestFromOrigin(origin);
+      } catch(err){
+        const denied = err?.code === 1 || /denied|permission|autoris/i.test(String(err?.message || ""));
+        const msg = denied
+          ? locationDeniedMessage()
+          : (err?.message && window.PARKECO_NATIVE_APP
+            ? `Position introuvable (${err.message}).`
+            : "Position introuvable. Réessayez ou saisissez une adresse.");
+        showLocationStatus(msg);
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     document.getElementById('btnLocate').addEventListener('click', useCurrentLocation);
@@ -6641,17 +7092,11 @@
     document.getElementById('btn-gain-calc').addEventListener('click', runGainCalculation);
 
     document.getElementById('results').addEventListener('click', (event) => {
-      const item = event.target.closest('.item[data-parking-id]');
-      if(!item) return;
-      openParkingDetail(item.dataset.parkingId);
-    });
-
-    document.getElementById('results').addEventListener('keydown', (event) => {
-      if(event.key !== 'Enter' && event.key !== ' ') return;
-      const item = event.target.closest('.item[data-parking-id]');
-      if(!item) return;
-      event.preventDefault();
-      openParkingDetail(item.dataset.parkingId);
+      if(event.target.closest('.item-go')) return;
+      const detailBtn = event.target.closest('.btn-item-detail');
+      if(!detailBtn) return;
+      const parkingId = detailBtn.dataset.parkingId || detailBtn.closest('.item[data-parking-id]')?.dataset.parkingId;
+      if(parkingId) openParkingDetail(parkingId);
     });
 
     document.addEventListener('keydown', (event) => {
@@ -7127,17 +7572,31 @@
       clearAddressFieldForNewSearch();
     });
 
+    function openMobileAddressKeyboard(){
+      if(!isMobileLayout() || document.body.classList.contains('has-results')) return;
+      enterMobileAddressSearch();
+      pinMobileWelcomeScroll();
+      if(document.activeElement !== addressInput){
+        addressInput.focus({ preventScroll:true });
+      }
+    }
+
     addressInput.addEventListener('touchstart', () => {
       if(!isMobileLayout()) return;
       if(document.body.classList.contains('has-results')){
         if(document.activeElement !== addressInput) clearAddressFieldForNewSearch();
         addressInput.focus({ preventScroll:true });
-        return;
       }
-      addressInput.focus({ preventScroll:true });
-      enterMobileAddressSearch();
-      pinMobileWelcomeScroll();
     }, { passive:true });
+
+    addressInput.addEventListener('touchend', () => {
+      if(!isMobileLayout() || document.body.classList.contains('has-results')) return;
+      openMobileAddressKeyboard();
+    }, { passive:true });
+
+    addressInput.addEventListener('click', () => {
+      openMobileAddressKeyboard();
+    });
 
     addressInput.addEventListener('blur', () => {
       addressFieldHadFocus = false;
@@ -7172,7 +7631,7 @@
         return;
       }
       if(isMobileLayout()){
-        enterMobileAddressSearch();
+        openMobileAddressKeyboard();
         return;
       }
       resetMobileViewport();
@@ -7181,7 +7640,7 @@
 
     document.addEventListener('touchstart', (event) => {
       if(!isMobileLayout() || !suggestionsBox.classList.contains('open')) return;
-      if(event.target.closest('#address-suggestions') || event.target.closest('#address')) return;
+      if(event.target.closest('#address-suggestions') || event.target.closest('#address') || event.target.closest('#btn-voice')) return;
       hideSuggestions();
       syncAddressEntryMode();
     }, { passive:true });
@@ -7191,8 +7650,13 @@
       const wrap = document.querySelector(".address-wrap");
       const input = document.getElementById("address");
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if(!btn || !input || !SpeechRecognition){
+      const nativeSpeech = nativePlugin("SpeechRecognition");
+      if(!btn || !input){
         btn?.remove();
+        return;
+      }
+      if(!SpeechRecognition && !nativeSpeech && !window.PARKECO_NATIVE_APP){
+        btn.remove();
         return;
       }
       wrap?.classList.add("has-voice");
@@ -7203,10 +7667,102 @@
         listening = active;
         btn.classList.toggle("is-listening", active);
         btn.setAttribute("aria-pressed", active ? "true" : "false");
+        document.body.classList.toggle("voice-search-active", active);
+        if(isMobileLayout() && !document.body.classList.contains("has-results")){
+          setAddressEntryActive(true);
+        } else if(!active) {
+          syncAddressEntryMode();
+        }
+      }
+
+      function keepAddressEntryForVoice(){
+        document.body.classList.add("voice-search-active");
+        if(isMobileLayout() && !document.body.classList.contains("has-results")){
+          setAddressEntryActive(true);
+        }
       }
 
       function stopCurrentSession(){
         currentSession?.stop();
+      }
+
+      async function startNativeVoiceSearch(){
+        if(!nativeSpeech?.start){
+          alert("La dictée n’est pas disponible pour le moment.");
+          return;
+        }
+        keepAddressEntryForVoice();
+        hideSuggestions();
+        try {
+          if(nativeSpeech.requestPermissions){
+            const perm = await nativeSpeech.requestPermissions();
+            if(perm?.speechRecognition === "denied"){
+              document.body.classList.remove("voice-search-active");
+              if(isMobileLayout() && !document.body.classList.contains("has-results")){
+                setAddressEntryActive(true);
+              }
+              alert("Autorisez le micro dans Réglages > Parkeco.");
+              return;
+            }
+          }
+          let gotTranscript = false;
+          let closed = false;
+          const applyTranscript = (text) => {
+            const value = String(text || "").trim();
+            if(!value) return;
+            gotTranscript = true;
+            input.value = value;
+            handleAddressInput();
+          };
+          const finishNative = async () => {
+            if(closed) return;
+            closed = true;
+            try { await nativeSpeech.removeAllListeners?.(); } catch(err) {}
+            setListening(false);
+            currentSession = null;
+            if(!gotTranscript) return;
+            const text = input.value.trim();
+            if(!text) return;
+            hideSuggestions();
+            findNearest();
+          };
+          currentSession = {
+            stop: async () => {
+              try { await nativeSpeech.stop(); } catch(err) {}
+              await finishNative();
+            }
+          };
+          if(nativeSpeech.addListener){
+            await nativeSpeech.addListener("partialResults", (data) => {
+              applyTranscript(data?.matches?.[0]);
+            });
+            await nativeSpeech.addListener("listeningState", (data) => {
+              if(data?.status === "stopped") finishNative();
+            });
+          }
+          setListening(true);
+          const result = await nativeSpeech.start({
+            language: "fr-FR",
+            maxResults: 1,
+            partialResults: true,
+            popup: false
+          });
+          applyTranscript(result?.matches?.[0]);
+          setTimeout(() => {
+            if(listening) stopCurrentSession();
+          }, 8000);
+        } catch(err) {
+          setListening(false);
+          currentSession = null;
+          document.body.classList.remove("voice-search-active");
+          if(isMobileLayout() && !document.body.classList.contains("has-results")){
+            setAddressEntryActive(true);
+          }
+          const denied = /denied|permission|autoris/i.test(String(err?.message || err || ""));
+          alert(denied
+            ? "Autorisez le micro dans Réglages > Parkeco."
+            : "La dictée n’a pas pu démarrer. Réessayez.");
+        }
       }
 
       btn.addEventListener("click", () => {
@@ -7214,6 +7770,15 @@
           stopCurrentSession();
           return;
         }
+        if(nativeSpeech){
+          startNativeVoiceSearch();
+          return;
+        }
+        if(!SpeechRecognition){
+          alert("La dictée n’est pas disponible sur cet appareil.");
+          return;
+        }
+        keepAddressEntryForVoice();
         hideSuggestions();
         const recognition = new SpeechRecognition();
         recognition.lang = "fr-FR";
@@ -7241,7 +7806,13 @@
           clearTimers();
           if(currentSession === session) currentSession = null;
           setListening(false);
-          if(!gotTranscript) return;
+          document.body.classList.remove("voice-search-active");
+          if(!gotTranscript){
+            if(isMobileLayout() && !document.body.classList.contains("has-results")){
+              setAddressEntryActive(true);
+            }
+            return;
+          }
           const text = input.value.trim();
           if(!text) return;
           hideSuggestions();
@@ -7348,8 +7919,19 @@
       });
     }
 
+    function refreshParkecoNativeAppFlag(){
+      if(window.PARKECO_NATIVE_APP) return true;
+      try {
+        if(/\bParkecoApp\b/.test(navigator.userAgent || "")) window.PARKECO_NATIVE_APP = true;
+        else if(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()) window.PARKECO_NATIVE_APP = true;
+        else if(window.Capacitor && window.Capacitor.isNative === true) window.PARKECO_NATIVE_APP = true;
+      } catch(e) {}
+      if(window.PARKECO_NATIVE_APP) document.documentElement.classList.add("parkeco-native-app");
+      return !!window.PARKECO_NATIVE_APP;
+    }
+
     async function initActualites(){
-      if(window.PARKECO_SEO_LANDING || window.PARKECO_ACTU_APP) return;
+      if(refreshParkecoNativeAppFlag() || window.PARKECO_SEO_LANDING || window.PARKECO_ACTU_APP) return;
       const panel = document.getElementById("news-panel");
       const list = document.getElementById("news-list");
       const titleEl = document.getElementById("news-title");

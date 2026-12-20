@@ -645,6 +645,8 @@ def path_to_public_url(rel_path: Path) -> str | None:
     if len(parts) == 2 and rel_path.name == "index.html":
         if parts[0] == ZONES_HUB_SLUG:
             return f"{SITE_ORIGIN}/{ZONES_HUB_SLUG}/"
+        if parts[0] == "confidentialite":
+            return f"{SITE_ORIGIN}/confidentialite/"
         if parts[0].startswith("parking-proche-"):
             return f"{SITE_ORIGIN}/{parts[0]}"
         if (parts[0],) in article_all_path_tuples():
@@ -695,6 +697,9 @@ def discover_public_html_files() -> list[Path]:
         if len(rel.parts) == 2 and rel.name == "index.html" and rel.parts[0] == ZONES_HUB_SLUG:
             pages.append(rel)
             continue
+        if len(rel.parts) == 2 and rel.name == "index.html" and rel.parts[0] == "confidentialite":
+            pages.append(rel)
+            continue
         if len(rel.parts) == 2 and rel.name == "index.html" and (rel.parts[0],) in single_article_paths:
             pages.append(rel)
             continue
@@ -716,6 +721,8 @@ def sitemap_meta_for_url(url: str) -> tuple[str, str]:
         return "weekly", "1.0"
     if url.endswith("/faq.html"):
         return "monthly", "0.8"
+    if url.endswith("/confidentialite/"):
+        return "monthly", "0.6"
     if f"/{ZONES_HUB_SLUG}/" in url:
         return "monthly", "0.8"
     if "/actu/" in url:

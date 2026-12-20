@@ -113,8 +113,25 @@ def parking_result_card(p: dict, idx: int, *, title: str = "", marker_class: str
     parking_id = escape_html(p.get("id") or "")
     name = display_parking_name(p.get("name"))
     title_html = escape_html(title) if show_title_in_header else ""
+    go_btn = ""
+    try:
+        lat = float(p.get("lat"))
+        lon = float(p.get("lon"))
+    except (TypeError, ValueError):
+        lat = lon = None
+    if lat is not None and lon is not None and math.isfinite(lat) and math.isfinite(lon):
+        go_href = (
+            "https://www.google.com/maps/dir/?api=1"
+            f"&destination={lat},{lon}&travelmode=driving"
+        )
+        go_btn = (
+            f'<a class="btn-go-google item-go" href="{escape_html(go_href)}" '
+            'title="Itinéraire voiture Google Maps" '
+            'aria-label="Y aller en voiture avec Google Maps">'
+            "<span>Y aller</span></a>"
+        )
     return f"""
-        <div class="item item-clickable" data-parking-id="{parking_id}" role="button" tabindex="0" aria-label="Voir le détail — {escape_html(name)}">
+        <div class="item" data-parking-id="{parking_id}">
           <div style="display:flex;align-items:center;gap:8px;justify-content:space-between;">
             <strong class="result-title">
               <span class="result-marker {marker_class}">{marker_text}</span>
@@ -124,7 +141,10 @@ def parking_result_card(p: dict, idx: int, *, title: str = "", marker_class: str
           </div>
           <div>{escape_html(name)}</div>
           {parking_info_html(p)}
-          <div class="item-hint">Appuyer pour adresse, photo et avis</div>
+          <div class="item-actions">
+            <button type="button" class="btn-item-detail" data-parking-id="{parking_id}">Info parking</button>
+            {go_btn}
+          </div>
         </div>"""
 
 

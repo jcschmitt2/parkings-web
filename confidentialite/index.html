@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-1N384T5FXL"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-1N384T5FXL');
+  </script>
+  <title>Confidentialité | ParkEco</title>
+  <meta name="description" content="Politique de confidentialité de ParkEco : position, micro, historique de recherche et mesure d’audience." />
+  <link rel="canonical" href="https://parkeco.fr/confidentialite/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function () {
+      function detectParkecoNativeApp() {
+        try {
+          if (/\bParkecoApp\b/.test(navigator.userAgent || "")) return true;
+          var cap = window.Capacitor;
+          if (cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform()) return true;
+          if (cap && cap.isNative === true) return true;
+        } catch (e) {}
+        return false;
+      }
+      window.PARKECO_NATIVE_APP = detectParkecoNativeApp();
+      if (window.PARKECO_NATIVE_APP) {
+        document.documentElement.classList.add("parkeco-native-app");
+      }
+    })();
+  </script>
+  <style>
+    :root { --bg:#0b1020; --text:#e7eaff; }
+    * { box-sizing:border-box; }
+    html, body { margin:0; height:100%; height:100dvh; overflow:hidden; }
+    body {
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      color:var(--text);
+      background:linear-gradient(180deg,#0b1020,#0e153a);
+      display:flex;
+      flex-direction:column;
+    }
+    header {
+      padding:16px max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));
+      padding-top:max(16px, env(safe-area-inset-top));
+      border-bottom:1px solid #263069;
+    }
+    .back { color:#9aa9ff; text-decoration:none; font-weight:600; font-size:.9rem; }
+    h1 { margin:12px 0 0; font-size:1.35rem; }
+    main {
+      flex:1;
+      min-height:0;
+      overflow-y:auto;
+      -webkit-overflow-scrolling:touch;
+      padding:16px max(16px, env(safe-area-inset-right)) 20px max(16px, env(safe-area-inset-left));
+      color:#c7d2fe;
+      line-height:1.55;
+      font-size:.95rem;
+    }
+    h2 { margin:18px 0 8px; font-size:1.02rem; color:#fff; }
+    p { margin:0 0 10px; }
+    a { color:#7dd3fc; font-weight:600; text-decoration:none; }
+    .site-footer {
+      border-top:1px solid #263069;
+      padding:8px 12px max(8px, env(safe-area-inset-bottom));
+      text-align:center;
+      font-size:.75rem;
+      color:#7d8fd6;
+    }
+    .site-footer a { color:#9aa9ff; }
+    .app-tabbar { display:none; }
+    html.parkeco-native-app .site-footer { display:none !important; }
+    html.parkeco-native-app .app-tabbar {
+      display:flex;
+      flex-shrink:0;
+      border-top:1px solid #263069;
+      background:rgba(11,16,32,.98);
+      padding:6px 8px max(6px, env(safe-area-inset-bottom));
+    }
+    .app-tabbar-item {
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:3px;
+      min-height:48px;
+      color:#9aa9ff;
+      text-decoration:none;
+      font-size:.68rem;
+      font-weight:600;
+    }
+    .app-tabbar-item svg { width:22px; height:22px; display:block; }
+    .app-tabbar-item.is-active { color:#fff; }
+    html.parkeco-native-app .app-tabbar-item {
+      min-width:0;
+      font-size:.62rem;
+      padding:0 2px;
+    }
+    html.parkeco-native-app .app-tabbar-item span {
+      max-width:100%;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="back" href="/">← Accueil</a>
+    <h1>Confidentialité</h1>
+  </header>
+  <main>
+    <p>ParkEco aide à trouver un parking public à Paris. Cette page explique quelles informations sont utilisées, et pourquoi.</p>
+
+    <h2>Position</h2>
+    <p>Si vous l’autorisez, ParkEco utilise votre position pour chercher les parkings les plus proches. La position sert à cette recherche. Vous pouvez refuser l’accès dans les réglages de l’iPhone ou du navigateur.</p>
+
+    <h2>Micro et dictée</h2>
+    <p>Si vous utilisez le micro, ParkEco s’en sert pour dicter une adresse. Le micro n’est utilisé que lorsque vous lancez la dictée.</p>
+
+    <h2>Historique de recherche</h2>
+    <p>Les dernières recherches peuvent être gardées pendant la session, pour les retrouver plus vite. ParkEco ne demande pas de compte utilisateur.</p>
+
+    <h2>Mesure d’audience</h2>
+    <p>Le site utilise Google Analytics pour mesurer la fréquentation des pages. Ces statistiques aident à comprendre l’usage du service.</p>
+
+    <h2>Contact</h2>
+    <p>Pour une question sur vos données : <a href="mailto:contact@parkeco.fr">contact@parkeco.fr</a>.</p>
+  </main>
+  <footer class="site-footer" aria-label="Pied de page ParkEco">
+    <p><a href="/">Accueil</a> · <a href="/faq.html">FAQ</a></p>
+  </footer>
+  <nav class="app-tabbar" aria-label="Menu Parkeco">
+    <a class="app-tabbar-item" href="/" aria-label="Maison, retour à l’accueil">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8 3.6 11.1c-.4.3-.2.9.3.9H6v7.2c0 .5.4.9.9.9h3.4v-5.2h3.4v5.2h3.4c.5 0 .9-.4.9-.9V12h2.1c.5 0 .7-.6.3-.9L12 3.8z" fill="currentColor"/></svg>
+      <span>Maison</span>
+    </a>
+    <a class="app-tabbar-item" href="mailto:contact@parkeco.fr" aria-label="Contact, écrire à contact@parkeco.fr">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.2 7.2 7.8 6 7.8-6"/></svg>
+      <span>Contact</span>
+    </a>
+    <a class="app-tabbar-item is-active" href="/confidentialite/" aria-label="Confidentialité">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 5.5 6.2v5.3c0 4.1 2.7 7.1 6.5 8.5 3.8-1.4 6.5-4.4 6.5-8.5V6.2L12 3.5z"/></svg>
+      <span>Confidentialité</span>
+    </a>
+    <a class="app-tabbar-item" href="/parametres/" aria-label="Paramètres">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.3.6.9 1 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      <span>Paramètres</span>
+    </a>
+  </nav>
+</body>
+</html>
