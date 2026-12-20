@@ -26,7 +26,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <!-- build: v18.78 -->
+  <!-- build: v18.87 -->
   <script src="/routage/ors_key.js" onerror="window.PARKECO_ORS_KEY=window.PARKECO_ORS_KEY||''"></script>
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
@@ -155,6 +155,20 @@
     }
     body.has-results .header-compact-brand .header-brand {
       margin:0;
+    }
+    .header-home-icon {
+      display:none;
+      width:28px;
+      height:28px;
+      flex-shrink:0;
+    }
+    .header-brand-center {
+      display:flex;
+      align-items:center;
+      gap:5px;
+    }
+    .header-home-spacer {
+      display:none;
     }
     .header-compact-title {
       margin:0 0 6px;
@@ -836,6 +850,14 @@
     .suggestion-item.active { background:#1a2253; color:#e7eaff; }
     .suggestion-item .suggestion-main { color:#c7d2fe; }
     .suggestion-item .suggestion-sub { font-size:.75rem; color:#9aa9ff; margin-top:2px; }
+    .suggestion-history-title {
+      padding:8px 12px 6px;
+      font-size:.72rem;
+      font-weight:700;
+      letter-spacing:.02em;
+      color:#9aa9ff;
+      border-bottom:1px solid #243067;
+    }
     .search-form { margin:0; }
     .btn-voice {
       position:absolute;
@@ -1548,8 +1570,19 @@
         margin:0 0 6px;
       }
       body.has-results .header-compact-brand .header-brand {
-        justify-content:flex-start;
+        display:grid;
+        grid-template-columns:36px 1fr 36px;
+        align-items:center;
+        width:100%;
         margin:0;
+      }
+      body.has-results .header-compact-brand .header-brand-center {
+        justify-self:center;
+      }
+      body.has-results .header-compact-brand .header-home-spacer {
+        display:block;
+        width:36px;
+        height:28px;
       }
       body.has-results .header-compact-title,
       body.has-results .header-compact .tagline,
@@ -1564,12 +1597,31 @@
         font-size:1.45rem;
         line-height:1.2;
       }
+      body.has-results .header-compact-brand .header-home-icon {
+        display:block;
+        justify-self:start;
+      }
       body.has-results header {
         padding-bottom:8px;
       }
       body.address-entry-active:not(.has-results) .header-brand {
-        justify-content:flex-start;
-        margin:0 0 0;
+        display:grid;
+        grid-template-columns:36px 1fr 36px;
+        align-items:center;
+        width:100%;
+        margin:0;
+      }
+      body.address-entry-active:not(.has-results) .header-welcome .header-brand-center {
+        justify-self:center;
+      }
+      body.address-entry-active:not(.has-results) .header-welcome .header-home-icon {
+        display:block;
+        justify-self:start;
+      }
+      body.address-entry-active:not(.has-results) .header-welcome .header-home-spacer {
+        display:block;
+        width:36px;
+        height:28px;
       }
       body.address-entry-active:not(.has-results) .header-logo {
         width:32px;
@@ -1694,18 +1746,24 @@
   <header>
     <div id="header-welcome" class="header-welcome">
       <a class="header-brand" href="/" aria-label="ParkEco — accueil">
-        <svg class="header-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true">
-          <defs>
-            <linearGradient id="header-pk-lavender" x1="18%" y1="12%" x2="88%" y2="92%">
-              <stop offset="0%" stop-color="#c7d2fe"/>
-              <stop offset="55%" stop-color="#a7b4ff"/>
-              <stop offset="100%" stop-color="#7c89e8"/>
-            </linearGradient>
-          </defs>
-          <circle cx="16" cy="16" r="13" fill="url(#header-pk-lavender)" stroke="#ffffff" stroke-width="2"/>
-          <text x="16" y="21.5" text-anchor="middle" fill="#ffffff" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="15" font-weight="800">P</text>
+        <svg class="header-home-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3.8 3.6 11.1c-.4.3-.2.9.3.9H6v7.2c0 .5.4.9.9.9h3.4v-5.2h3.4v5.2h3.4c.5 0 .9-.4.9-.9V12h2.1c.5 0 .7-.6.3-.9L12 3.8z" fill="#ffffff"/>
         </svg>
-        <span class="header-brand-name">Park<span class="brand-eco">Eco</span></span>
+        <span class="header-brand-center">
+          <svg class="header-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true">
+            <defs>
+              <linearGradient id="header-pk-lavender" x1="18%" y1="12%" x2="88%" y2="92%">
+                <stop offset="0%" stop-color="#c7d2fe"/>
+                <stop offset="55%" stop-color="#a7b4ff"/>
+                <stop offset="100%" stop-color="#7c89e8"/>
+              </linearGradient>
+            </defs>
+            <circle cx="16" cy="16" r="13" fill="url(#header-pk-lavender)" stroke="#ffffff" stroke-width="2"/>
+            <text x="16" y="21.5" text-anchor="middle" fill="#ffffff" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="15" font-weight="800">P</text>
+          </svg>
+          <span class="header-brand-name">Park<span class="brand-eco">Eco</span></span>
+        </span>
+        <span class="header-home-spacer" aria-hidden="true"></span>
       </a>
       <p class="header-subtitle" id="copy-subtitle"></p>
       <h1 class="header-intro header-intro--body" id="copy-body">Tour de France 2026 à Paris : trouver un parking près des zones fermées</h1>
@@ -1715,18 +1773,24 @@
     <div id="header-compact" class="header-compact">
       <div class="header-compact-brand">
         <a class="header-brand" href="/" aria-label="ParkEco — accueil">
-          <svg class="header-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true">
-            <defs>
-              <linearGradient id="header-compact-pk-lavender" x1="18%" y1="12%" x2="88%" y2="92%">
-                <stop offset="0%" stop-color="#c7d2fe"/>
-                <stop offset="55%" stop-color="#a7b4ff"/>
-                <stop offset="100%" stop-color="#7c89e8"/>
-              </linearGradient>
-            </defs>
-            <circle cx="16" cy="16" r="13" fill="url(#header-compact-pk-lavender)" stroke="#ffffff" stroke-width="2"/>
-            <text x="16" y="21.5" text-anchor="middle" fill="#ffffff" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="15" font-weight="800">P</text>
+          <svg class="header-home-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3.8 3.6 11.1c-.4.3-.2.9.3.9H6v7.2c0 .5.4.9.9.9h3.4v-5.2h3.4v5.2h3.4c.5 0 .9-.4.9-.9V12h2.1c.5 0 .7-.6.3-.9L12 3.8z" fill="#ffffff"/>
           </svg>
-          <span class="header-brand-name">Park<span class="brand-eco">Eco</span></span>
+          <span class="header-brand-center">
+            <svg class="header-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true">
+              <defs>
+                <linearGradient id="header-compact-pk-lavender" x1="18%" y1="12%" x2="88%" y2="92%">
+                  <stop offset="0%" stop-color="#c7d2fe"/>
+                  <stop offset="55%" stop-color="#a7b4ff"/>
+                  <stop offset="100%" stop-color="#7c89e8"/>
+                </linearGradient>
+              </defs>
+              <circle cx="16" cy="16" r="13" fill="url(#header-compact-pk-lavender)" stroke="#ffffff" stroke-width="2"/>
+              <text x="16" y="21.5" text-anchor="middle" fill="#ffffff" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="15" font-weight="800">P</text>
+            </svg>
+            <span class="header-brand-name">Park<span class="brand-eco">Eco</span></span>
+          </span>
+          <span class="header-home-spacer" aria-hidden="true"></span>
         </a>
       </div>
       <p class="header-compact-title" id="copy-results-title">Se garer à Paris : évitez les 18 €/h en voirie</p>
@@ -1834,7 +1898,7 @@
               <option value="3">3 h</option>
               <option value="4">4 h</option>
               <option value="5">5 h</option>
-              <option value="6">6 h et plus</option>
+              <option value="6">6 h</option>
             </select>
           </div>
           <button type="button" class="btn-gain-calc" id="btn-gain-calc">Calculer</button>
@@ -1877,7 +1941,10 @@
     let suggestTimer = null;
     let suggestRequestId = 0;
     let suppressSuggestionBlurHide = false;
-    const APP_VERSION = "18.73";
+    const SEARCH_HISTORY_KEY = "parkeco_search_history";
+    const SEARCH_HISTORY_MAX = 8;
+    const SEARCH_HISTORY = loadSearchHistory();
+    const APP_VERSION = "18.87";
     let bootGeneration = 0;
     const OVERVIEW_NAME_ZOOM = 14;
     const WELCOME_MAP_CENTER = [48.8566, 2.3522];
@@ -3375,7 +3442,6 @@
         return pool;
       }
     }
-
     function fmtEur(amount){
       if(amount == null || !Number.isFinite(amount)) return "";
       const text = amount.toFixed(2).replace(/\.00$/, "");
@@ -3388,7 +3454,7 @@
     function googleMapsUrl(lat, lon, origin){
       const dest = `${lat},${lon}`;
       const from = mapsCoordsPoint(origin);
-      const base = `https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=walking`;
+      const base = `https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=driving`;
       return from ? `${base}&origin=${from}` : base;
     }
     function setGpsPosition(lat, lon){
@@ -3418,7 +3484,7 @@
       const navOrigin = CURRENT_GPS_POSITION;
       footer.innerHTML = `
         <div class="detail-footer-bar">
-          <a class="btn-go-google" href="${googleMapsUrl(p.lat,p.lon,navOrigin)}" title="Itinéraire piéton Google Maps" aria-label="Y aller avec Google Maps">
+          <a class="btn-go-google" href="${googleMapsUrl(p.lat,p.lon,navOrigin)}" title="Itinéraire voiture Google Maps" aria-label="Y aller en voiture avec Google Maps">
             ${ICON_GOOGLE}
             <span>Y aller</span>
           </a>
@@ -6268,6 +6334,7 @@
       dismissAddressKeyboard();
       const arrPostcode = resolveArrondissementPostcode(addr);
       if(arrPostcode){
+        rememberSearchHistory(arrondissementSuggestionFeature(arrPostcode));
         showArrondissementParkings(arrPostcode);
         return;
       }
@@ -6279,6 +6346,7 @@
         closeParkingDetail();
         const addressEl = document.getElementById("address");
         if(addressEl && knownPlace.properties.label) addressEl.value = knownPlace.properties.label;
+        rememberSearchHistory(knownPlace);
         await showNearestFromOrigin({
           lat: coords[1],
           lon: coords[0],
@@ -6294,6 +6362,10 @@
         const origin = await geocodeAddressViaGouv(addr);
         const addressEl = document.getElementById("address");
         if(addressEl && origin.label) addressEl.value = origin.label;
+        rememberSearchHistory({
+          properties: { label: origin.label || addr, name: origin.label || addr },
+          geometry: { type: "Point", coordinates: [origin.lon, origin.lat] }
+        });
         await showNearestFromOrigin(origin);
       } catch(err){
         document.getElementById('results').innerHTML =
@@ -6458,14 +6530,71 @@
     }
     setupSuggestionTouchScroll();
 
-    function renderSuggestions(features){
+    function loadSearchHistory(){
+      try {
+        const raw = sessionStorage.getItem(SEARCH_HISTORY_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.slice(0, SEARCH_HISTORY_MAX) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSearchHistory(){
+      try {
+        sessionStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(SEARCH_HISTORY));
+      } catch {
+        // sessionStorage peut être indisponible
+      }
+    }
+
+    function rememberSearchHistory(feature){
+      if(!feature) return;
+      const p = feature.properties || {};
+      const label = String(p.label || p.name || "").trim();
+      if(!label) return;
+      const key = normalizePlaceSearchText(label);
+      const stored = {
+        properties: { ...p, label, context: "Recherche récente" },
+        geometry: feature.geometry || null,
+        _poi: !!feature._poi,
+        _knownPlace: !!feature._knownPlace,
+        _arrondissementPostcode: feature._arrondissementPostcode || null
+      };
+      for(let i = SEARCH_HISTORY.length - 1; i >= 0; i--){
+        const itemLabel = SEARCH_HISTORY[i].properties?.label || SEARCH_HISTORY[i].properties?.name || "";
+        if(normalizePlaceSearchText(itemLabel) === key) SEARCH_HISTORY.splice(i, 1);
+      }
+      SEARCH_HISTORY.unshift(stored);
+      if(SEARCH_HISTORY.length > SEARCH_HISTORY_MAX) SEARCH_HISTORY.length = SEARCH_HISTORY_MAX;
+      saveSearchHistory();
+    }
+
+    function showSearchHistory(){
+      if(!SEARCH_HISTORY.length){
+        const box = document.getElementById("address-suggestions");
+        if(box){
+          box.classList.remove("open");
+          box.innerHTML = "";
+        }
+        suggestionItems = [];
+        activeSuggestion = -1;
+        return;
+      }
+      renderSuggestions(SEARCH_HISTORY, { title: "Recherches récentes" });
+    }
+
+    function renderSuggestions(features, options = {}){
       if(!features.length){
         hideSuggestions();
         return;
       }
       suggestionItems = features;
       activeSuggestion = -1;
-      suggestionsBox.innerHTML = features.map((f, i) => {
+      const title = options.title
+        ? `<div class="suggestion-history-title">${escapeHtml(options.title)}</div>`
+        : "";
+      suggestionsBox.innerHTML = title + features.map((f, i) => {
         const p = f.properties || {};
         const main = escapeHtml(p.label || p.name || '');
         const sub = escapeHtml(p.context || p.city || 'Paris');
@@ -6662,6 +6791,7 @@
       const coords = feature.geometry && feature.geometry.coordinates;
       const label = p.label || p.name || addressInput.value;
       addressInput.value = label;
+      rememberSearchHistory(feature);
       hideSuggestions();
       if(!runSearch) return;
       if(PARKINGS.length === 0){
@@ -6691,6 +6821,10 @@
       }
       clearTimeout(suggestTimer);
       const postcodeOnly = parseParisPostcodeQuery(q) && isArrondissementOnlyQuery(q, parseParisPostcodeQuery(q));
+      if(!q){
+        showSearchHistory();
+        return;
+      }
       if(q.length < 3 && !postcodeOnly){
         hideSuggestions();
         return;
@@ -6738,11 +6872,17 @@
 
     let welcomeCollapseTimer = null;
 
-    function collapseWelcomeIfAddressFocused(){
+    function enterMobileAddressSearch(){
       if(!isMobileLayout() || document.body.classList.contains('has-results')) return;
-      if(document.activeElement !== addressInput) return;
       setAddressEntryActive(true);
       pinMobileWelcomeScroll();
+      if(!addressInput.value.trim()) showSearchHistory();
+      setAddressEntryActive(true);
+    }
+
+    function collapseWelcomeIfAddressFocused(){
+      if(!isMobileLayout() || document.body.classList.contains('has-results')) return;
+      enterMobileAddressSearch();
       if(document.activeElement !== addressInput){
         addressInput.focus({ preventScroll:true });
       }
@@ -6784,14 +6924,21 @@
         return;
       }
       addressInput.focus({ preventScroll:true });
+      enterMobileAddressSearch();
       pinMobileWelcomeScroll();
-      maybeCollapseWelcomeForKeyboard();
     }, { passive:true });
 
     addressInput.addEventListener('blur', () => {
       addressFieldHadFocus = false;
       if(isMobileLayout()){
-        setTimeout(() => syncAddressEntryMode(), 240);
+        setTimeout(() => {
+          if(document.activeElement === addressInput) return;
+          if(suggestionsBox.classList.contains('open') || document.body.classList.contains('address-entry-active')){
+            if(!document.body.classList.contains('has-results')) setAddressEntryActive(true);
+            return;
+          }
+          syncAddressEntryMode();
+        }, 240);
         return;
       }
       setTimeout(() => {
@@ -6810,16 +6957,15 @@
       if(document.body.classList.contains('has-results')){
         if(!addressFieldHadFocus) clearAddressFieldForNewSearch();
         addressFieldHadFocus = true;
+        showSearchHistory();
         return;
       }
       if(isMobileLayout()){
-        pinMobileWelcomeScroll();
-        if(!document.body.classList.contains('has-results')){
-          maybeCollapseWelcomeForKeyboard();
-        }
+        enterMobileAddressSearch();
         return;
       }
       resetMobileViewport();
+      if(!addressInput.value.trim()) showSearchHistory();
     });
 
     document.addEventListener('touchstart', (event) => {
@@ -7012,9 +7158,10 @@
       };
       const NEWS_TYPE_ALIASES = { alerte: "news", tarifs: "guide" };
       const PARIS_RESPIRE_NEWS_SLUG = "paris-respire-stationnement";
+      const VISITE_PAPE_NEWS_SLUG = "visite-pape-paris-circulation-stationnement";
       const NEWS_MONTHS = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
       function newsListSortRank(article){
-        // Paris Respire reste épinglé en tête ; le reste suit par date.
+        if(article.slug === VISITE_PAPE_NEWS_SLUG) return -2;
         if(article.slug === PARIS_RESPIRE_NEWS_SLUG) return -1;
         return 0;
       }

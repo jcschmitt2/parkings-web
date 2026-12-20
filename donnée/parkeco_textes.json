@@ -11,13 +11,13 @@
       "accueil": {
         "mac": {
           "subtitle": "À Paris, se garer dans la rue coûte généralement plus cher qu'un parking public.",
-          "lead": "Un SUV peut payer jusqu'à 18 €/h dans la rue, alors que certains parkings publics sécurisés sont accessibles dès 3 €/h.",
+          "lead": "Un SUV peut payer jusqu'à 54 €/h dans la rue, alors que certains parkings publics sécurisés sont accessibles dès 3 €/h.",
           "body": "Trouvez le parking sécurisé le plus proche à Paris et comparez son coût avec celui du stationnement en voirie.",
           "trust": "référence uniquement des parkings réellement accessibles au public."
         },
         "iphone": {
           "subtitle": "À Paris, se garer dans la rue coûte plus cher qu'un parking public.",
-          "lead": "SUV : jusqu'à 18 €/h dans la rue, dès 3 €/h en parking",
+          "lead": "SUV : jusqu'à 54 €/h dans la rue, dès 3 €/h en parking",
           "body": "Trouvez le parking le plus proche et comparez son coût avec l'horodateur.",
           "trust": "référence uniquement des parkings réellement accessibles au public."
         }
