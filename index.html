@@ -131,40 +131,38 @@
     }
     .header-logo { width:40px; height:40px; flex-shrink:0; }
     .header-brand-name { font-size:1.85rem; font-weight:700; letter-spacing:-0.3px; color:#fff; }
-    .header-subtitle-row { display:contents; }
-    .btn-subtitle-toggle { display:none; }
-    html.parkeco-native-app .header-subtitle-row {
+    .header-subtitle-row {
       display:flex;
       align-items:flex-start;
       gap:8px;
       margin:0 0 10px;
     }
-    html.parkeco-native-app .header-subtitle-row .header-subtitle {
+    .header-subtitle-row .header-subtitle {
       flex:1;
       min-width:0;
       margin:0;
     }
-    html.parkeco-native-app .btn-subtitle-toggle {
+    .btn-subtitle-toggle {
       display:inline-flex;
       align-items:center;
       justify-content:center;
       flex-shrink:0;
-      width:28px;
-      height:28px;
+      width:32px;
+      height:32px;
       margin:0;
       padding:0;
       border:1px solid #2b376f;
-      border-radius:8px;
+      border-radius:999px;
       background:#0e1440;
-      color:#fff;
-      font-size:1.15rem;
+      color:#7dd3fc;
+      font-size:1.2rem;
       font-weight:700;
       line-height:1;
       cursor:pointer;
     }
-    html.parkeco-native-app .header-welcome-texts { flex:1; min-width:0; }
-    html.parkeco-native-app.app-welcome-collapsed .header-welcome-texts { display:none; }
-    html.parkeco-native-app.app-welcome-collapsed .header-subtitle-row {
+    .header-welcome-texts { flex:1; min-width:0; }
+    html.app-welcome-collapsed .header-welcome-texts { display:none; }
+    html.app-welcome-collapsed .header-subtitle-row {
       justify-content:flex-end;
       margin:0 0 8px;
     }
@@ -462,30 +460,22 @@
     }
     .news-title { margin:0 0 12px; font-size:1.02rem; font-weight:700; color:#c7d2fe; }
     .news-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
-    .app-download {
-      margin:12px 0 0;
-      padding:12px 13px;
-      background:#0e1440;
-      border:1px solid #2b376f;
-      border-radius:12px;
-    }
-    .app-download p {
-      margin:0 0 8px;
-      color:#dbe2ff;
-      font-size:.88rem;
-      line-height:1.4;
-    }
+    .app-download { margin:12px 0 0; }
     .app-download a {
-      display:inline-flex;
+      display:flex;
       align-items:center;
       justify-content:center;
-      padding:8px 12px;
-      border-radius:10px;
+      width:100%;
+      box-sizing:border-box;
+      padding:10px 12px;
+      border-radius:12px;
       background:#2563eb;
       color:#fff;
       font-weight:700;
-      font-size:.88rem;
+      font-size:.92rem;
+      line-height:1.2;
       text-decoration:none;
+      white-space:nowrap;
     }
     .app-download a:hover { background:#1d4ed8; }
     body.has-results .app-download,
@@ -1065,7 +1055,57 @@
       color:#9aa9ff;
       border-bottom:1px solid #243067;
     }
-    .search-form { margin:0; }
+    .search-form {
+      margin:0;
+      display:grid;
+      grid-template-columns:auto minmax(0,1fr) auto;
+      align-items:center;
+      column-gap:8px;
+      row-gap:8px;
+      padding:8px;
+      background:#0e1440;
+      border:1px solid #2b376f;
+      border-radius:16px;
+    }
+    .search-form .address-row,
+    .search-form .address-wrap { display:contents; }
+    .search-form .address-row label,
+    .search-form .btn-search,
+    .search-form #text-btn-position { display:none !important; }
+    .search-form .btn-locate {
+      grid-column:1;
+      grid-row:1;
+      width:42px;
+      height:42px;
+      min-width:42px;
+      padding:0;
+      justify-content:center;
+      gap:0;
+      border-radius:12px;
+    }
+    .search-form .btn-locate svg { width:18px; height:18px; }
+    .search-form #address {
+      grid-column:2;
+      grid-row:1;
+      width:100%;
+      min-width:0;
+      padding:10px 8px;
+      border:none;
+      background:transparent;
+      box-shadow:none;
+    }
+    .search-form .btn-voice {
+      position:static;
+      grid-column:3;
+      grid-row:1;
+      width:42px;
+      height:42px;
+      border-radius:12px;
+    }
+    .search-form #address-suggestions {
+      grid-column:1 / -1;
+      grid-row:2;
+    }
     .btn-voice {
       position:absolute;
       top:6px;
@@ -1762,49 +1802,33 @@
         justify-content:flex-start;
         grid-template-columns:none;
       }
-      .address-row { min-width:0; }
-      .address-row label {
-        min-width:0;
-        overflow:hidden;
-        text-overflow:ellipsis;
-        white-space:nowrap;
-        font-size:.82rem;
-      }
-      .address-wrap {
-        position:relative;
-        min-width:0;
-        overflow:visible;
-        display:grid;
-        grid-template-columns:minmax(0,1fr) auto auto;
-        align-items:center;
-        column-gap:4px;
-      }
-      .address-wrap:not(:has(.btn-voice)) {
-        grid-template-columns:minmax(0,1fr) auto;
-      }
+      .address-row,
+      .address-wrap { display:contents; }
+      .address-row label,
+      .btn-search,
+      #text-btn-position { display:none !important; }
       input[type="text"],
       select {
         font-size:16px;
         max-width:100%;
       }
       #address {
-        grid-column:1;
+        grid-column:2;
         grid-row:1;
         min-width:0;
         width:100%;
-        padding:10px 8px 10px 12px;
+        padding:10px 8px;
+        border:none;
+        background:transparent;
       }
-      .address-wrap .btn-voice {
-        position:static;
-        grid-column:2;
-        grid-row:1;
-        flex-shrink:0;
-      }
-      .address-wrap .btn-search {
+      .btn-voice {
         position:static;
         grid-column:3;
         grid-row:1;
         flex-shrink:0;
+      }
+      .btn-search {
+        display:none !important;
       }
       .address-wrap:not(:has(.btn-voice)) .btn-search {
         grid-column:2;
@@ -2088,7 +2112,6 @@
       </div>
       <script>
         (function () {
-          if (!window.PARKECO_NATIVE_APP) return;
           var btn = document.getElementById("btn-subtitle-toggle");
           if (!btn) return;
           btn.addEventListener("click", function () {
@@ -2139,7 +2162,7 @@
           </button>
         </div>
         <div class="address-wrap">
-          <input id="address" type="text" placeholder="3 rue du Bac ou Bastille ou 75009" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+          <input id="address" type="text" placeholder="Adresse, lieu ou arrondissement" aria-label="Adresse, lieu ou arrondissement" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
           <button type="button" id="btn-voice" class="btn-voice" title="Dicter une adresse" aria-label="Dicter une adresse" aria-pressed="false">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="12" rx="3"/></svg>
             <span class="sr-only" id="text-btn-voice">Dicter une adresse</span>
@@ -2162,8 +2185,7 @@
       <div id="paris-respire-intro" class="paris-respire-intro" aria-label="Paris Respire">
         <p><strong>Parkings publics hors zone fermée</strong></p>
       </div>
-      <div class="app-download">
-        <p>ParkEco est aussi disponible sur iPhone. Le site fonctionne sur Mac et sur iPhone.</p>
+      <div class="app-download" id="app-download">
         <a href="https://apps.apple.com/fr/app/parkeco/id6850671721">Télécharger l’appli iPhone</a>
       </div>
     </section>
@@ -3152,7 +3174,7 @@
       if(addressInput && search.placeholder_adresse){
         addressInput.placeholder = search.placeholder_adresse;
       }
-      if(addressInput && window.PARKECO_NATIVE_APP){
+      if(addressInput){
         addressInput.placeholder = "Adresse, lieu ou arrondissement";
       }
       const searchBtn = document.getElementById("btn-search");
