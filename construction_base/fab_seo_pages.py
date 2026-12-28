@@ -33,7 +33,9 @@ ZONES_HUB_SLUG = "zones-desservies"
 SITE_FOOTER_HTML = (
     '<footer class="site-footer" aria-label="Pied de page ParkEco">\n'
     '    <p><a href="/zones-desservies/">Toutes les zones desservies</a>'
-    ' · <a href="/faq.html">FAQ</a> · <a href="/">Accueil</a></p>\n'
+    ' · <a href="/faq.html">FAQ</a>'
+    ' · <a href="https://apps.apple.com/fr/app/parkeco/id6850671721">App iPhone</a>'
+    ' · <a href="/">Accueil</a></p>\n'
     "  </footer>"
 )
 INDEX_HTML = ROOT / "index.html"

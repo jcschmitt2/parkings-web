@@ -172,9 +172,43 @@ ARTICLE_STYLES = """
     .article-body { font-size:1rem; line-height:1.62; color:#dbe2ff; }
     .article-body p { margin:0 0 14px; }
     .article-body h2 { font-size:1.15rem; margin:22px 0 10px; color:#fff; }
+    .article-body h3 { font-size:1.02rem; margin:18px 0 8px; color:#fff; }
     .article-body ul,
     .article-body ol { padding-left:20px; margin:0 0 14px; }
     .article-body li { margin:0 0 6px; }
+    .article-table-wrap {
+      overflow-x:auto;
+      margin:0 0 16px;
+      border:1px solid #2b376f;
+      border-radius:12px;
+    }
+    .article-body table {
+      width:100%;
+      border-collapse:collapse;
+      font-size:.92rem;
+    }
+    .article-body th,
+    .article-body td {
+      padding:8px 10px;
+      border-bottom:1px solid #2b376f;
+      text-align:left;
+    }
+    .article-body th { color:#fff; background:#0e1440; }
+    .article-body td.num, .article-body th.num { text-align:right; white-space:nowrap; }
+    .article-chart {
+      margin:0 0 18px;
+      padding:12px;
+      border:1px solid #2b376f;
+      border-radius:12px;
+      background:#0e1440;
+    }
+    .article-chart svg { display:block; width:100%; height:auto; }
+    .article-chart figcaption {
+      margin:8px 0 0;
+      color:#c7d2fe;
+      font-size:.82rem;
+      line-height:1.4;
+    }
     .encadre {
       margin:16px 0;
       padding:12px 14px;
@@ -338,7 +372,7 @@ ARTICLE_TEMPLATE = """<!doctype html>
     @@RELATED@@
   </main>
   <footer class="site-footer" aria-label="Pied de page ParkEco">
-    <a href="/">Accueil</a> · <a href="/zones-desservies/">Toutes les zones desservies</a> · <a href="/faq.html">FAQ</a> — ParkEco, le parking public le plus proche à Paris.
+    <a href="/">Accueil</a> · <a href="/zones-desservies/">Toutes les zones desservies</a> · <a href="/faq.html">FAQ</a> · <a href="https://apps.apple.com/fr/app/parkeco/id6850671721">App iPhone</a> — ParkEco, le parking public le plus proche à Paris.
   </footer>
 </body>
 </html>

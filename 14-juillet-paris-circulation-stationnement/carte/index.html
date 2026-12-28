@@ -465,6 +465,34 @@
     }
     .news-title { margin:0 0 12px; font-size:1.02rem; font-weight:700; color:#c7d2fe; }
     .news-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+    .app-download {
+      margin:12px 0 0;
+      padding:12px 13px;
+      background:#0e1440;
+      border:1px solid #2b376f;
+      border-radius:12px;
+    }
+    .app-download p {
+      margin:0 0 8px;
+      color:#dbe2ff;
+      font-size:.88rem;
+      line-height:1.4;
+    }
+    .app-download a {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding:8px 12px;
+      border-radius:10px;
+      background:#2563eb;
+      color:#fff;
+      font-weight:700;
+      font-size:.88rem;
+      text-decoration:none;
+    }
+    .app-download a:hover { background:#1d4ed8; }
+    body.has-results .app-download,
+    html.parkeco-native-app .app-download { display:none !important; }
     .news-item { padding:0; background:#0e1440; border:1px solid #2b376f; border-radius:12px; border-left:3px solid #22c55e; }
     .news-item-anchor {
       display:block;
@@ -2137,6 +2165,10 @@
       <div id="paris-respire-intro" class="paris-respire-intro" aria-label="Paris Respire">
         <p><strong>Parkings publics hors zone fermée</strong></p>
       </div>
+      <div class="app-download">
+        <p>ParkEco est aussi disponible sur iPhone. Le site fonctionne sur Mac et sur iPhone.</p>
+        <a href="https://apps.apple.com/fr/app/parkeco/id6850671721">Télécharger l’appli iPhone</a>
+      </div>
     </section>
 
     <section class="actu-tool-seo" aria-label="Informations"><p class="actu-tool-seo-back"><a href="/14-juillet-paris-circulation-stationnement/">Lire l&#x27;article complet sur le 14 juillet</a></p></section>
@@ -2213,7 +2245,7 @@
   </div>
 
   <footer class="site-footer" aria-label="Pied de page ParkEco">
-    <p><a href="/zones-desservies/">Toutes les zones desservies</a> · <a href="/faq.html">FAQ</a> · <a href="/">Accueil</a></p>
+    <p><a href="/zones-desservies/">Toutes les zones desservies</a> · <a href="/faq.html">FAQ</a> · <a href="https://apps.apple.com/fr/app/parkeco/id6850671721">App iPhone</a> · <a href="/">Accueil</a></p>
   </footer>
   <nav class="app-tabbar" aria-label="Menu Parkeco">
     <a class="app-tabbar-item is-active" href="/" aria-label="Maison, retour à l’accueil">
@@ -7723,8 +7755,10 @@
       const NEWS_TYPE_ALIASES = { alerte: "news", tarifs: "guide" };
       const PARIS_RESPIRE_NEWS_SLUG = "paris-respire-stationnement";
       const VISITE_PAPE_NEWS_SLUG = "visite-pape-paris-circulation-stationnement";
+      const TARIFS_2027_NEWS_SLUG = "nouveaux-tarifs-stationnement-paris-2027";
       const NEWS_MONTHS = ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
       function newsListSortRank(article){
+        if(article.slug === TARIFS_2027_NEWS_SLUG) return -3;
         if(article.slug === VISITE_PAPE_NEWS_SLUG) return -2;
         if(article.slug === PARIS_RESPIRE_NEWS_SLUG) return -1;
         return 0;
