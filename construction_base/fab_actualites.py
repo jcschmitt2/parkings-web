@@ -81,6 +81,27 @@ TYPE_META = {
     "tool": {"label": "Outil", "class": "type-tool"},
 }
 TYPE_ALIASES = {"alerte": "news", "tarifs": "guide"}
+NEWS_MONTHS_SHORT = (
+    "janv.", "févr.", "mars", "avr.", "mai", "juin",
+    "juil.", "août", "sept.", "oct.", "nov.", "déc.",
+)
+HOMEPAGE_NEWS_PINNED = (
+    "nouveaux-tarifs-stationnement-paris-2027",
+    "visite-pape-paris-circulation-stationnement",
+    "paris-respire-stationnement",
+)
+NEWS_PANEL_OPEN_HIDDEN = (
+    '<section id="news-panel" class="news-panel panel" '
+    'aria-label="Actualité du stationnement à Paris" hidden>'
+)
+NEWS_PANEL_OPEN_VISIBLE = (
+    '<section id="news-panel" class="news-panel panel" '
+    'aria-label="Actualité du stationnement à Paris">'
+)
+NEWS_LIST_RE = re.compile(
+    r'(<ul class="news-list" id="news-list">)(.*?)(</ul>)',
+    re.DOTALL,
+)
 
 ENCADRE_META = {
     "retenir": {"label": "À retenir", "class": "encadre-retenir"},
@@ -622,6 +643,7 @@ def build_actu_app_html(article: dict, template: str) -> str:
     )
     page = page.replace("<head>", f"<head>\n{inject}", 1)
     page = page.replace("<body>", '<body class="actu-app">', 1)
+    page = page.replace(NEWS_PANEL_OPEN_VISIBLE, NEWS_PANEL_OPEN_HIDDEN, 1)
     page = replace_element_inner_by_id(page, "copy-subtitle", "")
     page = replace_element_inner_by_id(page, "copy-body", cfg["h1"])
     page = replace_element_inner_by_id(page, "copy-lead", cfg["resume"])
@@ -676,6 +698,100 @@ def build_article_html(article: dict, all_articles: list[dict]) -> str:
     for token, value in repl.items():
         out = out.replace(token, value)
     return out
+
+
+def homepage_news_articles(data: dict | None = None) -> list[dict]:
+    """Articles affichés sur l'accueil, même ordre que le script de index.html."""
+    payload = data if data is not None else load_actualites()
+    articles = [
+        a
+        for a in (payload.get("articles") or [])
+        if a.get("slug") and a.get("titre") and a.get("liste_accueil") is not False
+    ]
+
+    def pin_rank(article: dict) -> int:
+        slug = str(article.get("slug") or "")
+        try:
+            return HOMEPAGE_NEWS_PINNED.index(slug)
+        except ValueError:
+            return len(HOMEPAGE_NEWS_PINNED)
+
+    articles.sort(key=lambda a: str(a.get("date") or ""), reverse=True)
+    articles.sort(key=pin_rank)
+    return articles
+
+
+def short_news_date(iso: str) -> str:
+    try:
+        year, month, day = (int(x) for x in iso.split("-"))
+        month_label = NEWS_MONTHS_SHORT[month - 1]
+        return f"{day} {month_label} {year}"
+    except Exception:
+        return iso or ""
+
+
+def build_homepage_news_list_html(articles: list[dict] | None = None) -> str:
+    items = articles if articles is not None else homepage_news_articles()
+    parts: list[str] = []
+    for article in items:
+        raw_type = article.get("type") or "guide"
+        article_type = TYPE_ALIASES.get(raw_type, raw_type)
+        type_meta = TYPE_META.get(article_type, TYPE_META["guide"])
+        type_class = {
+            "news": "news-item--news",
+            "guide": "news-item--guide",
+            "tool": "news-item--tool",
+        }.get(article_type, "news-item--guide")
+        date_iso = str(article.get("date") or "")
+        date_label = short_news_date(date_iso)
+        resume = str(article.get("resume") or "").strip()
+        href = article_public_href(article)
+        read_label = "Accès" if article_type == "tool" else "Lire l'article"
+        resume_html = (
+            f'<p class="news-item-resume">{html.escape(resume)}</p>' if resume else ""
+        )
+        date_html = (
+            f'<time class="news-item-date" datetime="{html.escape(date_iso, quote=True)}">'
+            f"{html.escape(date_label)}</time>"
+            if date_label
+            else ""
+        )
+        parts.append(
+            "<li class=\"news-item {type_class}\">"
+            "<a class=\"news-item-anchor\" href=\"{href}\">"
+            "<div class=\"news-item-head\">"
+            "<span class=\"news-item-type\">{type_label}</span>"
+            "{date_html}"
+            "</div>"
+            "<p class=\"news-item-title\">{titre}</p>"
+            "{resume_html}"
+            "<span class=\"news-read\">{read_label}</span>"
+            "</a>"
+            "</li>".format(
+                type_class=type_class,
+                href=html.escape(href, quote=True),
+                type_label=html.escape(type_meta["label"]),
+                date_html=date_html,
+                titre=html.escape(str(article.get("titre") or "")),
+                resume_html=resume_html,
+                read_label=html.escape(read_label),
+            )
+        )
+    return "\n          ".join(parts)
+
+
+def inject_homepage_news_html(index_html: str) -> str:
+    """Écrit les liens d'articles dans le HTML de l'accueil, sans attendre JavaScript."""
+    news_html = build_homepage_news_list_html()
+    if not news_html or not NEWS_LIST_RE.search(index_html):
+        return index_html
+    index_html = NEWS_LIST_RE.sub(
+        lambda m: f"{m.group(1)}\n          {news_html}\n      {m.group(3)}",
+        index_html,
+        count=1,
+    )
+    index_html = index_html.replace(NEWS_PANEL_OPEN_HIDDEN, NEWS_PANEL_OPEN_VISIBLE, 1)
+    return index_html
 
 
 def generate_article_pages(index_template: str | None = None) -> list[dict]:

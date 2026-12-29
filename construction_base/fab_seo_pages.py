@@ -18,6 +18,7 @@ from construction_base.fab_actualites import (
     article_path_parts,
     article_root_slugs,
     generate_article_pages,
+    inject_homepage_news_html,
     load_actualites,
 )
 from construction_base.seo_prerender_results import (
@@ -616,6 +617,11 @@ def build_landing_html(template: str, landing: dict, accordions: dict[str, dict]
         f'  <script>window.PARKECO_SEO_LANDING = {json.dumps(runtime, ensure_ascii=False)};</script>\n'
     )
     html = html.replace("<head>", f"<head>\n{inject}", 1)
+    html = html.replace(
+        '<section id="news-panel" class="news-panel panel" aria-label="Actualité du stationnement à Paris">',
+        '<section id="news-panel" class="news-panel panel" aria-label="Actualité du stationnement à Paris" hidden>',
+        1,
+    )
     return html
 
 
@@ -834,6 +840,7 @@ def main() -> None:
     accordions = load_accordions()
     index_html = INDEX_HTML.read_text(encoding="utf-8")
     index_html = patch_index_seo_block(index_html, landings, accordions)
+    index_html = inject_homepage_news_html(index_html)
     INDEX_HTML.write_text(index_html, encoding="utf-8")
 
     for landing in landings:
